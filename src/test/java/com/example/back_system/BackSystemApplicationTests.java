@@ -3,7 +3,10 @@ package com.example.back_system;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.example.back_system.dao.*;
 import com.example.back_system.entity.CommentEntity;
+import com.example.back_system.entity.UserEntity;
+import com.example.back_system.pojo.CommentDTO;
 import com.example.back_system.service.CommentService;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -62,6 +65,23 @@ class BackSystemApplicationTests {
 
     @Resource
     private CommentService commentService;
+
+    @Test
+    void testJoin() {
+        List<CommentDTO> commentDTOS = commentDao.selectJoinList(CommentDTO.class,
+                new MPJLambdaWrapper<CommentEntity>()
+                        .selectAll(CommentEntity.class)
+                        .selectAs("user1", UserEntity::getNickname, CommentDTO::getStudentUsername)
+                        .selectAs("user1", UserEntity::getAvatar, CommentDTO::getStudentAvatar)
+                        .selectAs("user2", UserEntity::getNickname, CommentDTO::getEmployerUsername)
+                        .selectAs("user2", UserEntity::getAvatar, CommentDTO::getEmployerAvatar)
+                        .leftJoin(UserEntity.class, "user1", UserEntity::getUserId, CommentEntity::getStudentId)
+                        .leftJoin(UserEntity.class, "user2", UserEntity::getUserId, CommentEntity::getEmployerId));
+
+        for (CommentDTO commentDTO : commentDTOS) {
+            System.out.println("commentDTO = " + commentDTO);
+        }
+    }
 
     @Test
     void contextLoads() {
