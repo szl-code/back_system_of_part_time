@@ -30,12 +30,12 @@ public class NotificationEntity implements Serializable {
     private String notificationType; // 消息通知类型（0来自系统/管理员，1来自雇主用户）
 
     @TableField(value = "is_read")
-    private String isRead = "0"; // 是否已读（0-未读，1-已读），默认为0
+    private String isRead; // 是否已读（0-未读，1-已读），默认为0
 
     @TableField(value = "create_time")
     private LocalDateTime createTime; // 消息通知时间
 
     @TableField(value = "del_flag")
-    private String delFlag = "0"; // 删除标志（0未删除，1已删除），默认为0
+    private String delFlag; // 删除标志（0未删除，1已删除），默认为0
 
 }

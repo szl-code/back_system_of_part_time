@@ -21,7 +21,7 @@ public class PermissionEntity implements Serializable {
     private String permissionName;
 
     @TableField(value = "status")
-    private String status = "0"; // 权限状态（0正常 1停用），默认为0
+    private String status; // 权限状态（0正常 1停用），默认为0
 
     @TableField(value = "path")
     private String path;
@@ -39,7 +39,7 @@ public class PermissionEntity implements Serializable {
     private LocalDateTime updateTime;
 
     @TableField(value = "del_flag")
-    private String delFlag = "0"; // 逻辑删除状态（0未删除 1已删除），默认为0
+    private String delFlag; // 逻辑删除状态（0未删除 1已删除），默认为0
 
     @TableField(value = "description")
     private String description;

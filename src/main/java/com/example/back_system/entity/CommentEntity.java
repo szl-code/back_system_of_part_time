@@ -27,7 +27,7 @@ public class CommentEntity implements Serializable {
     private String employerId; // 被评价的雇主ID
 
     @TableField(value = "score")
-    private Double score = 5.0; // 评分，默认5.0
+    private Double score; // 评分
 
     @TableField(value = "create_by")
     private String createBy;
@@ -42,6 +42,6 @@ public class CommentEntity implements Serializable {
     private LocalDateTime updateTime;
 
     @TableField(value = "del_flag")
-    private String delFlag = "0"; // 逻辑删除状态（0未删除 1已删除），默认为0
+    private String delFlag; // 逻辑删除状态（0未删除 1已删除）
 
 }

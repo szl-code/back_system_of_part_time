@@ -14,7 +14,7 @@ public class UserRoleEntity implements Serializable {
     @TableField(value = "user_id")
     private String userId;
 
-    @TableField(value = "permission_id")
-    private String permissionId;
+    @TableField(value = "role_id")
+    private String roleId;
 
 }

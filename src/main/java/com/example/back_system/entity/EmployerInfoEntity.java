@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
@@ -33,7 +34,7 @@ public class EmployerInfoEntity implements Serializable {
     private Integer employeeNumber;
 
     @TableField(value = "founded")
-    private LocalDateTime founded;
+    private LocalDate founded;
 
     @TableField(value = "main_business")
     private String mainBusiness;
@@ -45,7 +46,7 @@ public class EmployerInfoEntity implements Serializable {
     private String employerCertificates;
 
     @TableField(value = "status")
-    private String status = "0"; // 雇主信息状态（0 认证中，1 已认证，2 认证失败），默认为0
+    private String status; // 雇主信息状态（0 认证中，1 已认证，2 认证失败），默认为0
 
     @TableField(value = "score")
     private Double score;
@@ -66,6 +67,6 @@ public class EmployerInfoEntity implements Serializable {
     private LocalDateTime updateTime;
 
     @TableField(value = "del_flag")
-    private String delFlag = "0"; // 逻辑删除状态（0未删除 1已删除），默认为0
+    private String delFlag; // 逻辑删除状态（0未删除 1已删除），默认为0
 
 }
