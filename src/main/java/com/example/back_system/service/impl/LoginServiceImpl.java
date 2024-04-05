@@ -1,0 +1,174 @@
+package com.example.back_system.service.impl;
+
+import com.example.back_system.config.SnowflakeIdGenerator;
+import com.example.back_system.dao.UserDao;
+import com.example.back_system.dao.UserRoleDao;
+import com.example.back_system.entity.UserEntity;
+import com.example.back_system.entity.UserRoleEntity;
+import com.example.back_system.pojo.ApiResponse;
+import com.example.back_system.pojo.LoginUser;
+import com.example.back_system.pojo.LoginUserDTO;
+import com.example.back_system.service.LoginService;
+import com.example.back_system.utils.JwtUtil;
+import com.example.back_system.utils.RedisCache;
+import org.modelmapper.ModelMapper;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
+
+import javax.annotation.Resource;
+import java.util.HashMap;
+import java.util.Random;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
+
+@Service
+public class LoginServiceImpl implements LoginService {
+
+    @Resource
+    private AuthenticationManager authenticationManager;
+    @Resource
+    private UserRoleDao userRoleDao;
+    @Resource
+    private UserDao userDao;
+    @Resource
+    private RedisCache redisCache;
+    @Resource
+    private ModelMapper modelMapper;
+    @Resource
+    private SnowflakeIdGenerator snowflakeIdGenerator;
+    @Resource
+    private PasswordEncoder passwordEncoder;
+
+    private static final Pattern COMPILE=Pattern.compile("^1[3-9]\\d{9}$");
+
+    @Override
+    public ApiResponse<?> register(LoginUserDTO register) {
+        if(!ObjectUtils.isEmpty(register.getTel())){
+            Boolean format = format(register.getTel());
+            if (!format){
+                return new  ApiResponse<>(300,"电话号码格式错误");
+            }
+            // 转为数据库封装类
+            UserEntity user = modelMapper.map(register, UserEntity.class);
+            // 生成用户id
+            String id = snowflakeIdGenerator.generateId();
+            user.setUserId(id);
+            user.setNickname(generateRandomNickname(6));
+            user.setAvatar("default.jpg");
+            //密码加密后存储
+            String encode = passwordEncoder.encode(user.getPassword());
+            user.setPassword(encode);
+            user.setCreateBy(user.getUserId());
+            user.setCreateTime(user.getCreateTime());
+
+            int insert;
+            try {
+                insert = userDao.insert(user);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return new ApiResponse<>(301,"电话号码或邮箱已被注册，换个试试？");
+            }
+            //添加权限信息
+            UserRoleEntity userRole = new UserRoleEntity();
+            userRole.setUserId(user.getUserId());
+            userRole.setRoleId("1");
+            int insert1 = userRoleDao.insert(userRole);
+            if (insert1<=0){
+                return new ApiResponse<>(300,"赋权失败，请联系管理员");
+            }
+
+            if (insert>0){
+                return new ApiResponse<>(200,"注册成功");
+            }
+        }
+        return new ApiResponse<>(300,"注册失败");
+    }
+
+    @Override
+    public ApiResponse<?> login(LoginUserDTO user) {
+        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(user.getTel(), user.getPassword());
+        try {
+            Authentication authenticate = authenticationManager.authenticate(authenticationToken);
+            LoginUser loginUser = (LoginUser) authenticate.getPrincipal();
+            String userId = loginUser.getUser().getUserId();
+            // 创建token
+            String token = JwtUtil.createJwt(userId);
+            // 将登录的用户数据存入redis并设置过期时间
+            redisCache.setCacheObject(userId, loginUser, 30, TimeUnit.SECONDS);
+
+            HashMap<String, String> map = new HashMap<>();
+            map.put("token", token);
+            map.put("role", userRoleDao.selectById(userId).getRoleId());
+            return new ApiResponse<>(200, "登陆成功", map);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "用户名或密码错误");
+        }
+    }
+
+    @Override
+    public ApiResponse<?> logout() {
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        LoginUser loginUser = (LoginUser) authentication.getPrincipal();
+
+        String userId = loginUser.getUser().getUserId();
+
+        if(redisCache.deleteObject(userId)) {
+            return new ApiResponse<>(200,"退出成功");
+        } else {
+            return new ApiResponse<>(300,"服务器异常，请稍后再试");
+        }
+    }
+
+
+//
+//    @Override
+//    public ResponseResult<?> logoff(String tel) {
+//        User user = userDao.selectOne(new QueryWrapper<User>().eq("tel", tel));
+//        int id1 = userDao.delete(new QueryWrapper<User>().eq("id", user.getId()));
+//        if (id1>0){
+//            return new ResponseResult<>(200,"注销成功");
+//        }
+//        return new ResponseResult<>(200,"注销失败");
+//    }
+//
+//
+    /**
+     * 电话号码格式校验类
+     * @param tel 电话号码
+     * @return 校验结果
+     */
+    public Boolean format(String tel){
+        Matcher matcher = COMPILE.matcher(tel);
+        return matcher.matches();
+    }
+
+    /**
+     * 生辰随机昵称
+     * @param length 长度
+     * @return String
+     */
+    public static String generateRandomNickname(int length) {
+        // 定义随机字符串的范围
+        String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        Random random = new Random();
+        StringBuilder sb = new StringBuilder(length);
+
+        // 生成随机字符串
+        for (int i = 0; i < length; i++) {
+            int index = random.nextInt(characters.length());
+            sb.append(characters.charAt(index));
+        }
+
+        return "用户" + sb;
+    }
+
+}
