@@ -4,6 +4,7 @@ import com.example.back_system.entity.EmployerInfoEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.EmployerInfoService;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import java.io.Serializable;
@@ -23,10 +24,29 @@ public class EmployerInfoController {
      * @param employerInfo 雇主数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/pageCondition")
+    @PostMapping("/pageCondition")
     public ApiResponse<?> pageCondition(@RequestParam Integer pageNum, @RequestParam Integer pageSize,
                                         @RequestBody EmployerInfoEntity employerInfo) {
         return employerInfoService.getPage(pageNum, pageSize, employerInfo);
+    }
+
+    /**
+     * 分页查询雇主数据（带字段和范围）
+     *
+     * @param pageNum  当前页数
+     * @param pageSize 每页条数
+     * @param field    字段名称
+     * @param range    值范围
+     * @param employerInfo    查询条件
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/rangePage")
+    public ApiResponse<?> rangePage(@RequestParam Integer pageNum,
+                                    @RequestParam Integer pageSize,
+                                    @RequestParam String field,
+                                    @RequestParam List<String> range,
+                                    @RequestParam String employerInfo) {
+        return employerInfoService.getPageByRange(pageNum, pageSize, field, range,employerInfo);
     }
 
     /**
@@ -34,7 +54,7 @@ public class EmployerInfoController {
      * @param employerInfo 雇主数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/condition")
+    @PostMapping("/condition")
     public ApiResponse<?> condition(@RequestBody EmployerInfoEntity employerInfo) {
         return employerInfoService.getCondition(employerInfo);
     }
@@ -61,22 +81,26 @@ public class EmployerInfoController {
 
     /**
      * 添加雇主数据
-     * @param employerInfo 雇主数据
+     * @param employerInfoJson 雇主数据
+     * @param fileList 图片文件列表
      * @return ApiResponse<?>
      */
     @PostMapping("/add")
-    public ApiResponse<?> add(@RequestBody EmployerInfoEntity employerInfo) {
-        return employerInfoService.addOne(employerInfo);
+    public ApiResponse<?> add(@RequestParam("json") String employerInfoJson,
+                              @RequestParam("files") MultipartFile[] fileList) {
+        return employerInfoService.addOne(employerInfoJson, fileList);
     }
 
     /**
      * 修改雇主数据
-     * @param employerInfo 修改后的雇主数据
+     * @param employerInfoJson 修改后的雇主数据
+     * @param fileList 图片文件列表
      * @return ApiResponse<?>
      */
     @PutMapping("/update")
-    public ApiResponse<?> update(@RequestBody EmployerInfoEntity employerInfo) {
-        return employerInfoService.updateOne(employerInfo);
+    public ApiResponse<?> update(@RequestParam("json") String employerInfoJson,
+                                 @RequestParam(value="files",required = false) MultipartFile[] fileList) {
+        return employerInfoService.updateOne(employerInfoJson, fileList);
     }
 
     /**
@@ -85,9 +109,21 @@ public class EmployerInfoController {
      * @param ids 需要删除的雇主ID
      * @return ApiResponse<?>
      */
-    @DeleteMapping("/deleteLogical")
+    @PutMapping("/deleteLogical")
     public ApiResponse<?> deleteLogical(@RequestParam String delTime, @RequestBody List<String> ids) {
         return employerInfoService.deleteLogical(delTime, ids);
+    }
+
+    /**
+     * 还原雇主数据
+     * @param ids 需要还原的雇主ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/restore")
+    public ApiResponse<?> restore(@RequestBody List<String> ids,
+                                  @RequestParam String updateTime) {
+        return employerInfoService.restore(ids, updateTime);
     }
 
     /**

@@ -3,6 +3,8 @@ package com.example.back_system.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.example.back_system.entity.NotificationEntity;
 import com.example.back_system.pojo.ApiResponse;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.io.Serializable;
 import java.util.List;
@@ -52,6 +54,14 @@ public interface NotificationService extends IService<NotificationEntity> {
      * @return ApiResponse<?>
      */
     ApiResponse<?> deleteLogical(List<String> ids);
+
+    /**
+     * 还原通知数据
+     * @param ids 需要还原的通知ID
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/restore")
+    ApiResponse<?> restore(List<String> ids);
 
     /**
      * 彻底删除聊天数据

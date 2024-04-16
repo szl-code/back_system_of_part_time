@@ -32,7 +32,7 @@ public class JwtUtil {
     private Integer ttl = 7;
 
 //    @Value("${token.key:maintain}")
-    private String key = "maintain";
+    private String key = "part_time";
 
     @PostConstruct
     public void initKeyAndTtl() {

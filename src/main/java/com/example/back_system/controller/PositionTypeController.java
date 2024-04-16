@@ -1,11 +1,7 @@
 package com.example.back_system.controller;
 
-import com.example.back_system.entity.ChatRecordsEntity;
-import com.example.back_system.entity.PositionFavoritesEntity;
 import com.example.back_system.entity.PositionTypeEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.pojo.PositionFavoritesDTO;
-import com.example.back_system.service.PositionFavoritesService;
 import com.example.back_system.service.PositionTypeService;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,7 +23,7 @@ public class PositionTypeController {
      * @param positionType 兼职分类数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/pageCondition")
+    @PostMapping("/pageCondition")
     public ApiResponse<?> pageCondition(@RequestParam Integer pageNum, @RequestParam Integer pageSize,
                                         @RequestBody PositionTypeEntity positionType) {
         return positionTypeService.getPage(pageNum, pageSize, positionType);
@@ -38,9 +34,19 @@ public class PositionTypeController {
      * @param positionType 兼职分类数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/condition")
+    @PostMapping("/condition")
     public ApiResponse<?> condition(@RequestBody PositionTypeEntity positionType) {
         return positionTypeService.getCondition(positionType);
+    }
+
+    /**
+     * 条件查询二级兼职分类数据
+     * @param positionType 二级兼职分类数据查询条件
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/conditionSecond")
+    public ApiResponse<?> conditionSecond(@RequestBody PositionTypeEntity positionType) {
+        return positionTypeService.getConditionSecond(positionType);
     }
 
     /**
@@ -75,12 +81,25 @@ public class PositionTypeController {
 
     /**
      * 逻辑删除兼职分类数据
+     * @param delTime 删除时间
      * @param ids 需要删除的兼职分类ID
      * @return ApiResponse<?>
      */
-    @DeleteMapping("/deleteLogical")
-    public ApiResponse<?> deleteLogical(@RequestBody List<String> ids) {
-        return positionTypeService.deleteLogical(ids);
+    @PutMapping("/deleteLogical")
+    public ApiResponse<?> deleteLogical(@RequestParam String delTime, @RequestBody List<String> ids) {
+        return positionTypeService.deleteLogical(delTime, ids);
+    }
+
+    /**
+     * 还原兼职分类数据
+     * @param ids 需要还原的兼职分类ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/restore")
+    public ApiResponse<?> restore(@RequestBody List<String> ids,
+                                  @RequestParam String updateTime) {
+        return positionTypeService.restore(ids, updateTime);
     }
 
     /**

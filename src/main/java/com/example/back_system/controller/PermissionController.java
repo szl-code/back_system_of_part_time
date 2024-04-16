@@ -1,10 +1,7 @@
 package com.example.back_system.controller;
 
-import com.example.back_system.entity.ChatRecordsEntity;
-import com.example.back_system.entity.NotificationEntity;
 import com.example.back_system.entity.PermissionEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.service.NotificationService;
 import com.example.back_system.service.PermissionService;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,7 +23,7 @@ public class PermissionController {
      * @param permission 权限数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/pageCondition")
+    @PostMapping("/pageCondition")
     public ApiResponse<?> pageCondition(@RequestParam Integer pageNum, @RequestParam Integer pageSize,
                                         @RequestBody PermissionEntity permission) {
         return permissionService.getPage(pageNum, pageSize, permission);
@@ -37,7 +34,7 @@ public class PermissionController {
      * @param permission 权限数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/condition")
+    @PostMapping("/condition")
     public ApiResponse<?> condition(@RequestBody PermissionEntity permission) {
         return permissionService.getCondition(permission);
     }
@@ -74,12 +71,24 @@ public class PermissionController {
 
     /**
      * 逻辑删除权限数据
+     * @param delTime 删除时间
      * @param ids 需要删除的权限ID
      * @return ApiResponse<?>
      */
-    @DeleteMapping("/deleteLogical")
-    public ApiResponse<?> deleteLogical(@RequestBody List<String> ids) {
-        return permissionService.deleteLogical(ids);
+    @PutMapping("/deleteLogical")
+    public ApiResponse<?> deleteLogical(@RequestParam String delTime, @RequestBody List<String> ids) {
+        return permissionService.deleteLogical(delTime, ids);
+    }
+
+    /**
+     * 还原权限数据
+     * @param ids 需要还原的权限ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/restore")
+    public ApiResponse<?> restore(@RequestBody List<String> ids,@RequestParam String updateTime) {
+        return permissionService.restore(ids,updateTime);
     }
 
     /**
@@ -90,6 +99,21 @@ public class PermissionController {
     @DeleteMapping("/deleteCompletely")
     public ApiResponse<?> deleteCompletely(@RequestBody List<String> ids) {
         return permissionService.deleteCompletely(ids);
+    }
+
+    /**
+     * 启用、停用权限数据
+     *
+     * @param ids    需要启用、停用的权限ID
+     * @param status 启用或停用的状态
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/lockOrNot")
+    public ApiResponse<?> lockOrNot(@RequestBody List<String> ids,
+                                    @RequestParam String status,
+                                    @RequestParam String updateTime) {
+        return permissionService.lockOrNot(ids, status, updateTime);
     }
 
 }

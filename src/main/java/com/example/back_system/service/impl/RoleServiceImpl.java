@@ -4,10 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.back_system.config.SnowflakeIdGenerator;
-import com.example.back_system.dao.PermissionDao;
-import com.example.back_system.dao.ResumeDao;
 import com.example.back_system.dao.RoleDao;
-import com.example.back_system.entity.PermissionEntity;
 import com.example.back_system.entity.RoleEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.RoleService;
@@ -17,13 +14,11 @@ import org.springframework.util.ObjectUtils;
 
 import javax.annotation.Resource;
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service("roleService")
 public class RoleServiceImpl extends ServiceImpl<RoleDao, RoleEntity> implements RoleService {
-
-    @Resource
-    private ModelMapper modelMapper;
 
     @Resource
     private RoleDao roleDao;
@@ -96,9 +91,10 @@ public class RoleServiceImpl extends ServiceImpl<RoleDao, RoleEntity> implements
     }
 
     @Override
-    public ApiResponse<?> deleteLogical(List<String> ids) {
+    public ApiResponse<?> deleteLogical(String delTime, List<String> ids) {
         RoleEntity role = new RoleEntity();
         role.setDelFlag("1");
+        role.setUpdateTime(LocalDateTime.parse(delTime));
         for (String id : ids) {
             role.setRoleId(id);
             try {
@@ -112,6 +108,23 @@ public class RoleServiceImpl extends ServiceImpl<RoleDao, RoleEntity> implements
     }
 
     @Override
+    public ApiResponse<?> restore(List<String> ids, String updateTime) {
+        RoleEntity role = new RoleEntity();
+        role.setDelFlag("0");
+        role.setUpdateTime(LocalDateTime.parse(updateTime));
+        for (String id : ids) {
+            role.setRoleId(id);
+            try {
+                roleDao.updateById(role);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return new ApiResponse<>(300, "服务器异常，还原未全部完成");
+            }
+        }
+        return new ApiResponse<>(200, "还原成功");
+    }
+
+    @Override
     public ApiResponse<?> deleteCompletely(List<String> ids) {
         for (String id : ids) {
             try {
@@ -122,5 +135,22 @@ public class RoleServiceImpl extends ServiceImpl<RoleDao, RoleEntity> implements
             }
         }
         return new ApiResponse<>(200, "彻底删除成功");
+    }
+
+    @Override
+    public ApiResponse<?> lockOrNot(List<String> ids, String status, String updateTime) {
+        RoleEntity role = new RoleEntity();
+        role.setStatus(status);
+        role.setUpdateTime(LocalDateTime.parse(updateTime));
+        for (String id : ids) {
+            role.setRoleId(id);
+            try {
+                roleDao.updateById(role);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return new ApiResponse<>(300, "服务器异常，操作未全部完成");
+            }
+        }
+        return new ApiResponse<>(200, "操作成功");
     }
 }

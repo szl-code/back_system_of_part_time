@@ -1,27 +1,21 @@
 package com.example.back_system.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.conditions.update.UpdateChainWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.back_system.config.SnowflakeIdGenerator;
-import com.example.back_system.dao.PositionFavoritesDao;
 import com.example.back_system.dao.PositionTypeDao;
-import com.example.back_system.entity.PositionEntity;
-import com.example.back_system.entity.PositionFavoritesEntity;
 import com.example.back_system.entity.PositionTypeEntity;
-import com.example.back_system.entity.UserEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.pojo.PositionFavoritesDTO;
 import com.example.back_system.pojo.PositionTypeDTO;
 import com.example.back_system.service.PositionTypeService;
-import com.github.yulichang.toolkit.JoinWrappers;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
 import javax.annotation.Resource;
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service("positionTypeService")
@@ -48,14 +42,16 @@ public class PositionTypeServiceImpl extends ServiceImpl<PositionTypeDao, Positi
                     new MPJLambdaWrapper<>(positionType)
                             .selectAll(PositionTypeEntity.class)
                             .isNull("previous_id"));
-            // 拼接二级分类
-            List<PositionTypeDTO> records = positionTypeDTOPage.getRecords();
-            for (PositionTypeDTO record : records) {
-                List<PositionTypeDTO> kidTypes = positionTypeDao.selectJoinList(PositionTypeDTO.class,
-                        new MPJLambdaWrapper<PositionTypeEntity>()
-                                .selectAll(PositionTypeEntity.class)
-                                .eq("previous_id", record.getPositionTypeId()));
-                record.setKids(kidTypes);
+            if(!positionTypeDTOPage.getRecords().isEmpty()) {
+                // 拼接二级分类
+                List<PositionTypeDTO> records = positionTypeDTOPage.getRecords();
+                for (PositionTypeDTO record : records) {
+                    List<PositionTypeDTO> kidTypes = positionTypeDao.selectJoinList(PositionTypeDTO.class,
+                            new MPJLambdaWrapper<PositionTypeEntity>()
+                                    .selectAll(PositionTypeEntity.class)
+                                    .eq("previous_id", record.getPositionTypeId()));
+                    record.setKids(kidTypes);
+                }
             }
             return new ApiResponse<>(200, "查询成功", positionTypeDTOPage);
         } catch (Exception e) {
@@ -72,16 +68,32 @@ public class PositionTypeServiceImpl extends ServiceImpl<PositionTypeDao, Positi
                     new MPJLambdaWrapper<>(positionType)
                             .selectAll(PositionTypeEntity.class)
                             .isNull("previous_id"));
-            positionTypeDao.selectList(new QueryWrapper<>(positionType));
-            // 拼接二级分类
-            for (PositionTypeDTO positionTypeDTO : positionTypeDTOList) {
-                List<PositionTypeDTO> kidTypes = positionTypeDao.selectJoinList(PositionTypeDTO.class,
-                        new MPJLambdaWrapper<PositionTypeEntity>()
-                                .selectAll(PositionTypeEntity.class)
-                                .eq("previous_id", positionTypeDTO.getPositionTypeId()));
-                positionTypeDTO.setKids(kidTypes);
+            if(!positionTypeDTOList.isEmpty()) {
+                // 拼接二级分类
+                for (PositionTypeDTO positionTypeDTO : positionTypeDTOList) {
+                    List<PositionTypeDTO> kidTypes = positionTypeDao.selectJoinList(PositionTypeDTO.class,
+                            new MPJLambdaWrapper<PositionTypeEntity>()
+                                    .selectAll(PositionTypeEntity.class)
+                                    .eq("previous_id", positionTypeDTO.getPositionTypeId()));
+                    positionTypeDTO.setKids(kidTypes);
+                }
             }
             return new ApiResponse<>(200, "查询成功", positionTypeDTOList);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "服务器异常");
+        }
+    }
+
+    @Override
+    public ApiResponse<?> getConditionSecond(PositionTypeEntity positionType) {
+        try {
+            // 查询二级分类
+            List<PositionTypeEntity> positionTypeList = positionTypeDao.selectJoinList(PositionTypeEntity.class,
+                    new MPJLambdaWrapper<>(positionType)
+                            .selectAll(PositionTypeEntity.class)
+                            .isNotNull("previous_id"));
+            return new ApiResponse<>(200, "查询成功", positionTypeList);
         } catch (Exception e) {
             e.printStackTrace();
             return new ApiResponse<>(300, "服务器异常");
@@ -95,12 +107,11 @@ public class PositionTypeServiceImpl extends ServiceImpl<PositionTypeDao, Positi
                     new MPJLambdaWrapper<PositionTypeEntity>()
                             .selectAll(PositionTypeEntity.class)
                             .eq("position_type_id", positionTypeId));
-
-            List<PositionTypeDTO> kidTypes = positionTypeDao.selectJoinList(PositionTypeDTO.class,
-                    new MPJLambdaWrapper<PositionTypeEntity>()
-                            .selectAll(PositionTypeEntity.class)
-                            .eq("previous_id", positionTypeDTO.getPositionTypeId()));
-            if (!kidTypes.isEmpty()) {
+            if(!ObjectUtils.isEmpty(positionTypeDTO)) {
+                List<PositionTypeDTO> kidTypes = positionTypeDao.selectJoinList(PositionTypeDTO.class,
+                        new MPJLambdaWrapper<PositionTypeEntity>()
+                                .selectAll(PositionTypeEntity.class)
+                                .eq("previous_id", positionTypeDTO.getPositionTypeId()));
                 positionTypeDTO.setKids(kidTypes);
             }
             return new ApiResponse<>(200, "查询成功", positionTypeDTO);
@@ -135,19 +146,34 @@ public class PositionTypeServiceImpl extends ServiceImpl<PositionTypeDao, Positi
     }
 
     @Override
-    public ApiResponse<?> deleteLogical(List<String> ids) {
+    public ApiResponse<?> deleteLogical(String delTime,List<String> ids) {
         PositionTypeEntity positionType = new PositionTypeEntity();
         positionType.setDelFlag("1");
+        positionType.setUpdateTime(LocalDateTime.parse(delTime));
         for (String id : ids) {
             positionType.setPositionTypeId(id);
             try {
                 positionTypeDao.updateById(positionType);
-                positionTypeDao.update(null, JoinWrappers.update(PositionTypeEntity.class)
-                        .set(PositionTypeEntity::getDelFlag, "1")
-                        .eq(PositionTypeEntity::getPreviousId, id));
             } catch (Exception e) {
                 e.printStackTrace();
                 return new ApiResponse<>(300, "服务器异常，删除未全部完成");
+            }
+        }
+        return new ApiResponse<>(200, "逻辑删除成功");
+    }
+
+    @Override
+    public ApiResponse<?> restore(List<String> ids,String updateTime) {
+        PositionTypeEntity positionType = new PositionTypeEntity();
+        positionType.setDelFlag("0");
+        positionType.setUpdateTime(LocalDateTime.parse(updateTime));
+        for (String id : ids) {
+            positionType.setPositionTypeId(id);
+            try {
+                positionTypeDao.updateById(positionType);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return new ApiResponse<>(300, "服务器异常，还原未全部完成");
             }
         }
         return new ApiResponse<>(200, "逻辑删除成功");

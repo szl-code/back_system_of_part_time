@@ -35,6 +35,9 @@ public class PositionEntity implements Serializable {
     @TableField(value = "max_salary")
     private Integer maxSalary;
 
+    @TableField(value = "payroll_period")
+    private String payrollPeriod;
+
     @TableField(value = "experience_request")
     private String experienceRequest;
 

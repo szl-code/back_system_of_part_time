@@ -1,15 +1,11 @@
 package com.example.back_system.controller;
 
-import com.example.back_system.entity.ChatRecordsEntity;
-import com.example.back_system.entity.RoleEntity;
 import com.example.back_system.entity.RolePermissionEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.RolePermissionService;
-import com.example.back_system.service.RoleService;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.io.Serializable;
 import java.util.List;
 
 @RestController
@@ -26,7 +22,7 @@ public class RolePermissionController {
      * @param rolePermission 角色权限数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/pageCondition")
+    @PostMapping("/pageCondition")
     public ApiResponse<?> pageCondition(@RequestParam Integer pageNum, @RequestParam Integer pageSize,
                                         @RequestBody RolePermissionEntity rolePermission) {
         return rolePermissionService.getPage(pageNum, pageSize, rolePermission);
@@ -37,7 +33,7 @@ public class RolePermissionController {
      * @param rolePermission 角色权限数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/condition")
+    @PostMapping("/condition")
     public ApiResponse<?> condition(@RequestBody RolePermissionEntity rolePermission) {
         return rolePermissionService.getCondition(rolePermission);
     }

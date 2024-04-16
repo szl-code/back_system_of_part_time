@@ -1,24 +1,23 @@
 package com.example.back_system.service.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.back_system.config.SnowflakeIdGenerator;
-import com.example.back_system.dao.PositionTypeDao;
 import com.example.back_system.dao.ResumeDao;
-import com.example.back_system.entity.PositionTypeEntity;
 import com.example.back_system.entity.ResumeEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.pojo.PositionTypeDTO;
 import com.example.back_system.service.ResumeService;
-import com.github.yulichang.toolkit.JoinWrappers;
-import com.github.yulichang.wrapper.MPJLambdaWrapper;
+import com.example.back_system.utils.ImageUtil;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service("resumeService")
@@ -29,6 +28,9 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeDao, ResumeEntity> impl
 
     @Resource
     private SnowflakeIdGenerator snowflakeIdGenerator;
+
+    @Resource
+    private ModelMapper modelMapper;
 
     @Override
     public ApiResponse<?> getPage(Integer pageNum, Integer pageSize, ResumeEntity resume) {
@@ -41,6 +43,11 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeDao, ResumeEntity> impl
         Page<ResumeEntity> page = new Page<>(pageNum, pageSize);
         try {
             Page<ResumeEntity> resumePage = resumeDao.selectPage(page, new QueryWrapper<>(resume));
+            if(!resumePage.getRecords().isEmpty()) {
+                for (ResumeEntity record : resumePage.getRecords()) {
+                    record.setPhoto(ImageUtil.imagePathAccessible(record.getPhoto(),"resume"));
+                }
+            }
             return new ApiResponse<>(200, "查询成功", resumePage);
         } catch (Exception e) {
             e.printStackTrace();
@@ -52,6 +59,11 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeDao, ResumeEntity> impl
     public ApiResponse<?> getCondition(ResumeEntity resume) {
         try {
             List<ResumeEntity> resumeList = resumeDao.selectList(new QueryWrapper<>(resume));
+            if(!resumeList.isEmpty()) {
+                for (ResumeEntity item : resumeList) {
+                    item.setPhoto(ImageUtil.imagePathAccessible(item.getPhoto(),"resume"));
+                }
+            }
             return new ApiResponse<>(200, "查询成功", resumeList);
         } catch (Exception e) {
             e.printStackTrace();
@@ -63,6 +75,9 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeDao, ResumeEntity> impl
     public ApiResponse<?> getOneById(Serializable resumeId) {
         try {
             ResumeEntity resume = resumeDao.selectById(resumeId);
+            if(!ObjectUtils.isEmpty(resume)) {
+                resume.setPhoto(ImageUtil.imagePathAccessible(resume.getPhoto(),"resume"));
+            }
             return new ApiResponse<>(200, "查询成功", resume);
         } catch (Exception e) {
             e.printStackTrace();
@@ -71,10 +86,13 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeDao, ResumeEntity> impl
     }
 
     @Override
-    public ApiResponse<?> addOne(ResumeEntity resume) {
-        // 生成ID
-        resume.setResumeId(snowflakeIdGenerator.generateId());
+    public ApiResponse<?> addOne(String resumeJson, MultipartFile file) {
         try {
+            ResumeEntity resume = JSON.parseObject(resumeJson, ResumeEntity.class);
+            // 生成ID
+            resume.setResumeId(snowflakeIdGenerator.generateId());
+            String photo = ImageUtil.imageHandler(file, resume.getResumeId(), "resume");
+            resume.setPhoto(photo);
             resumeDao.insert(resume);
             return new ApiResponse<>(200, "添加成功");
         } catch (Exception e) {
@@ -84,8 +102,13 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeDao, ResumeEntity> impl
     }
 
     @Override
-    public ApiResponse<?> updateOne(ResumeEntity resume) {
+    public ApiResponse<?> updateOne(String resumeJson, MultipartFile file) {
         try {
+            ResumeEntity resume = JSON.parseObject(resumeJson, ResumeEntity.class);
+            if(!file.isEmpty()) {
+                String photo = ImageUtil.imageHandler(file, resume.getResumeId(), "resume");
+                resume.setPhoto(photo);
+            }
             resumeDao.updateById(resume);
             return new ApiResponse<>(200, "修改成功");
         } catch (Exception e) {
@@ -95,14 +118,34 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeDao, ResumeEntity> impl
     }
 
     @Override
-    public ApiResponse<?> deleteLogical(List<String> ids) {
+    public ApiResponse<?> deleteLogical(String delTime, List<String> ids) {
+        ResumeEntity resume = new ResumeEntity();
+        resume.setDelFlag("1");
+        resume.setUpdateTime(LocalDateTime.parse(delTime));
         for (String id : ids) {
+            resume.setResumeId(id);
             try {
-                resumeDao.update(null, new UpdateWrapper<ResumeEntity>()
-                        .set("del_flag", "1").eq("resume_id", id));
+                resumeDao.updateById(resume);
             } catch (Exception e) {
                 e.printStackTrace();
                 return new ApiResponse<>(300, "服务器异常，删除未全部完成");
+            }
+        }
+        return new ApiResponse<>(200, "逻辑删除成功");
+    }
+
+    @Override
+    public ApiResponse<?> restore(List<String> ids, String updateTime) {
+        ResumeEntity resume = new ResumeEntity();
+        resume.setDelFlag("0");
+        resume.setUpdateTime(LocalDateTime.parse(updateTime));
+        for (String id : ids) {
+            resume.setResumeId(id);
+            try {
+                resumeDao.updateById(resume);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return new ApiResponse<>(300, "服务器异常，还原未全部完成");
             }
         }
         return new ApiResponse<>(200, "逻辑删除成功");

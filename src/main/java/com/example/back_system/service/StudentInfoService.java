@@ -1,7 +1,6 @@
 package com.example.back_system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.example.back_system.entity.EmployerInfoEntity;
 import com.example.back_system.entity.StudentInfoEntity;
 import com.example.back_system.pojo.ApiResponse;
 
@@ -20,11 +19,31 @@ public interface StudentInfoService extends IService<StudentInfoEntity> {
     ApiResponse<?> getPage(Integer pageNum, Integer pageSize, StudentInfoEntity studentInfo);
 
     /**
+     * 分页条件查询学生数据
+     * @param pageNum 当前页数
+     * @param pageSize 每页条数
+     * @param field    字段名称
+     * @param range    值范围
+     * @param studentInfo    查询条件
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> getPageByRange(Integer pageNum, Integer pageSize, String field, List<String> range,String studentInfo);
+
+    /**
      * 条件查询学生数据
      * @param studentInfo 学生数据查询条件
      * @return ApiResponse<?>
      */
     ApiResponse<?> getCondition(StudentInfoEntity studentInfo);
+
+    /**
+     * 查询学生数据（带字段和范围）
+     *
+     * @param field    字段名称
+     * @param range    值范围
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> getListByRange(String field, List<String> range);
 
     /**
      * 按主键查询学生数据
@@ -61,6 +80,14 @@ public interface StudentInfoService extends IService<StudentInfoEntity> {
      * @return ApiResponse<?>
      */
     ApiResponse<?> deleteLogical(String delTime, List<String> ids);
+
+    /**
+     * 还原学生数据
+     * @param ids 需要还原的学生ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> restore(List<String> ids, String updateTime);
 
     /**
      * 彻底删除学生数据

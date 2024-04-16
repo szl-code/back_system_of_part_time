@@ -23,7 +23,7 @@ public class NotificationController {
      * @param notification 通知数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/pageCondition")
+    @PostMapping("/pageCondition")
     public ApiResponse<?> pageCondition(@RequestParam Integer pageNum, @RequestParam Integer pageSize,
                                         @RequestBody NotificationEntity notification) {
         return notificationService.getPage(pageNum, pageSize, notification);
@@ -34,7 +34,7 @@ public class NotificationController {
      * @param notification 通知数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/condition")
+    @PostMapping("/condition")
     public ApiResponse<?> condition(@RequestBody NotificationEntity notification) {
         return notificationService.getCondition(notification);
     }
@@ -77,6 +77,16 @@ public class NotificationController {
     @DeleteMapping("/deleteLogical")
     public ApiResponse<?> deleteLogical(@RequestBody List<String> ids) {
         return notificationService.deleteLogical(ids);
+    }
+
+    /**
+     * 还原通知数据
+     * @param ids 需要还原的通知ID
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/restore")
+    public ApiResponse<?> restore(@RequestBody List<String> ids) {
+        return notificationService.restore(ids);
     }
 
     /**

@@ -51,6 +51,9 @@ public class EmployerInfoEntity implements Serializable {
     @TableField(value = "score")
     private Double score;
 
+    @TableField(value = "comment_number")
+    private Integer commentNumber;
+
     @TableField(value = "user_id")
     private String userId; // 雇主用户ID
 

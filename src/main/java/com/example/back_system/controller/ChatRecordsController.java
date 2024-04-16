@@ -22,7 +22,7 @@ public class ChatRecordsController {
      * @param chatRecordsDTO 聊天数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/pageCondition")
+    @PostMapping("/pageCondition")
     public ApiResponse<?> pageCondition(@RequestBody ChatRecordsDTO chatRecordsDTO) {
         return chatRecordsService.getPage(chatRecordsDTO);
     }
@@ -32,7 +32,7 @@ public class ChatRecordsController {
      * @param chatRecordsDTO 聊天数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/condition")
+    @PostMapping("/condition")
     public ApiResponse<?> condition(@RequestBody ChatRecordsDTO chatRecordsDTO) {
         return chatRecordsService.getCondition(chatRecordsDTO);
     }
@@ -75,6 +75,16 @@ public class ChatRecordsController {
     @DeleteMapping("/deleteLogical")
     public ApiResponse<?> deleteLogical(@RequestBody List<String> ids) {
         return chatRecordsService.deleteLogical(ids);
+    }
+
+    /**
+     * 还原聊天数据
+     * @param ids 需要还原的聊天ID
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/restore")
+    public ApiResponse<?> restore(@RequestBody List<String> ids) {
+        return chatRecordsService.restore(ids);
     }
 
     /**

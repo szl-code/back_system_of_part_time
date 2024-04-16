@@ -1,7 +1,6 @@
 package com.example.back_system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.example.back_system.entity.RolePermissionEntity;
 import com.example.back_system.entity.UserRoleEntity;
 import com.example.back_system.pojo.ApiResponse;
 

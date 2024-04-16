@@ -1,17 +1,13 @@
 package com.example.back_system.controller;
 
-import com.example.back_system.entity.ChatRecordsEntity;
-import com.example.back_system.entity.PermissionEntity;
 import com.example.back_system.entity.PositionEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.pojo.PositionDTO;
-import com.example.back_system.service.PermissionService;
 import com.example.back_system.service.PositionService;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.io.Serializable;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -26,9 +22,28 @@ public class PositionController {
      * @param positionDTO 兼职数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/pageCondition")
+    @PostMapping("/pageCondition")
     public ApiResponse<?> pageCondition(@RequestBody PositionDTO positionDTO) {
         return positionService.getPage(positionDTO);
+    }
+
+    /**
+     * 分页查询兼职数据（带字段和范围）
+     *
+     * @param pageNum  当前页数
+     * @param pageSize 每页条数
+     * @param field    字段名称
+     * @param range    值范围
+     * @param position    查询条件
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/rangePage")
+    public ApiResponse<?> rangePage(@RequestParam Integer pageNum,
+                                    @RequestParam Integer pageSize,
+                                    @RequestParam String field,
+                                    @RequestParam List<String> range,
+                                    @RequestParam String position) {
+        return positionService.getPageByRange(pageNum, pageSize, field, range,position);
     }
 
     /**
@@ -36,7 +51,7 @@ public class PositionController {
      * @param positionDTO 兼职数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/condition")
+    @PostMapping("/condition")
     public ApiResponse<?> condition(@RequestBody PositionDTO positionDTO) {
         return positionService.getCondition(positionDTO);
     }
@@ -77,9 +92,21 @@ public class PositionController {
      * @param ids 需要删除的兼职ID
      * @return ApiResponse<?>
      */
-    @DeleteMapping("/deleteLogical")
+    @PutMapping("/deleteLogical")
     public ApiResponse<?> deleteLogical(@RequestParam String delTime, @RequestBody List<String> ids) {
         return positionService.deleteLogical(delTime, ids);
+    }
+
+    /**
+     * 还原兼职数据
+     * @param ids 需要还原的兼职ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/restore")
+    public ApiResponse<?> restore(@RequestBody List<String> ids,
+                                  @RequestParam String updateTime) {
+        return positionService.restore(ids, updateTime);
     }
 
     /**

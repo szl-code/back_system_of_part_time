@@ -1,5 +1,7 @@
 package com.example.back_system;
 
+import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.back_system.dao.*;
@@ -9,11 +11,14 @@ import com.example.back_system.pojo.CommentDTO;
 import com.example.back_system.service.CommentService;
 import com.github.yulichang.query.MPJQueryWrapper;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
+import net.sf.jsqlparser.expression.DateTimeLiteralExpression;
 import org.junit.jupiter.api.Test;
 import org.modelmapper.ModelMapper;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import javax.annotation.Resource;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -69,6 +74,13 @@ class BackSystemApplicationTests {
 
     @Resource
     private CommentService commentService;
+
+    @Test
+    void test6() {
+        List<UserEntity> page = userDao.selectList(
+                new LambdaQueryWrapper<UserEntity>().eq(UserEntity::getDelFlag, "2"));
+        System.out.println("page = " + page);
+    }
 
     @Test
     void testMapChange() {

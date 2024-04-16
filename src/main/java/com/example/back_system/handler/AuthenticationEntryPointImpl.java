@@ -20,7 +20,7 @@ import java.io.IOException;
 public class AuthenticationEntryPointImpl implements AuthenticationEntryPoint {
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) throws IOException, ServletException {
-        ApiResponse<?> result = new ApiResponse<>(HttpStatus.UNAUTHORIZED.value(),"用户认证失败请重新登录");
+        ApiResponse<?> result = new ApiResponse<>(HttpStatus.UNAUTHORIZED.value(),"您的登录信息已过期，请重新登录");
         String json = JSON.toJSONString(result);
         //处理异常
         WebUtils.renderString(response,json);

@@ -4,9 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.back_system.config.SnowflakeIdGenerator;
-import com.example.back_system.dao.NotificationDao;
 import com.example.back_system.dao.PermissionDao;
-import com.example.back_system.entity.NotificationEntity;
 import com.example.back_system.entity.PermissionEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.PermissionService;
@@ -16,6 +14,7 @@ import org.springframework.util.ObjectUtils;
 
 import javax.annotation.Resource;
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service("permissionService")
@@ -95,9 +94,10 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionDao, Permission
     }
 
     @Override
-    public ApiResponse<?> deleteLogical(List<String> ids) {
+    public ApiResponse<?> deleteLogical(String delTime, List<String> ids) {
         PermissionEntity permission = new PermissionEntity();
         permission.setDelFlag("1");
+        permission.setUpdateTime(LocalDateTime.parse(delTime));
         for (String id : ids) {
             permission.setPermissionId(id);
             try {
@@ -111,6 +111,23 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionDao, Permission
     }
 
     @Override
+    public ApiResponse<?> restore(List<String> ids, String updateTime) {
+        PermissionEntity permission = new PermissionEntity();
+        permission.setDelFlag("0");
+        permission.setUpdateTime(LocalDateTime.parse(updateTime));
+        for (String id : ids) {
+            permission.setPermissionId(id);
+            try {
+                permissionDao.updateById(permission);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return new ApiResponse<>(300, "服务器异常，还原未全部完成");
+            }
+        }
+        return new ApiResponse<>(200, "还原成功");
+    }
+
+    @Override
     public ApiResponse<?> deleteCompletely(List<String> ids) {
         for (String id : ids) {
             try {
@@ -121,5 +138,22 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionDao, Permission
             }
         }
         return new ApiResponse<>(200, "彻底删除成功");
+    }
+
+    @Override
+    public ApiResponse<?> lockOrNot(List<String> ids, String status,String updateTime) {
+        PermissionEntity permission = new PermissionEntity();
+        permission.setStatus(status);
+        permission.setUpdateTime(LocalDateTime.parse(updateTime));
+        for (String id : ids) {
+            permission.setPermissionId(id);
+            try {
+                permissionDao.updateById(permission);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return new ApiResponse<>(300, "服务器异常，操作未全部完成");
+            }
+        }
+        return new ApiResponse<>(200, "操作成功");
     }
 }

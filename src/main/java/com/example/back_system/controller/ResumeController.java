@@ -1,12 +1,10 @@
 package com.example.back_system.controller;
 
-import com.example.back_system.entity.ChatRecordsEntity;
-import com.example.back_system.entity.PositionTypeEntity;
 import com.example.back_system.entity.ResumeEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.service.PositionTypeService;
 import com.example.back_system.service.ResumeService;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import java.io.Serializable;
@@ -26,7 +24,7 @@ public class ResumeController {
      * @param resume 简历数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/pageCondition")
+    @PostMapping("/pageCondition")
     public ApiResponse<?> pageCondition(@RequestParam Integer pageNum, @RequestParam Integer pageSize,
                                         @RequestBody ResumeEntity resume) {
         return resumeService.getPage(pageNum, pageSize, resume);
@@ -37,7 +35,7 @@ public class ResumeController {
      * @param resume 简历数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/condition")
+    @PostMapping("/condition")
     public ApiResponse<?> condition(@RequestBody ResumeEntity resume) {
         return resumeService.getCondition(resume);
     }
@@ -54,32 +52,50 @@ public class ResumeController {
 
     /**
      * 添加简历数据
-     * @param resume 简历数据
+     * @param resumeJson 简历数据
+     * @param file 图片文件
      * @return ApiResponse<?>
      */
     @PostMapping("/add")
-    public ApiResponse<?> add(@RequestBody ResumeEntity resume) {
-        return resumeService.addOne(resume);
+    public ApiResponse<?> add(@RequestParam("json") String resumeJson,
+                              @RequestParam("file") MultipartFile file) {
+        return resumeService.addOne(resumeJson, file);
     }
 
     /**
      * 修改简历数据
-     * @param resume 修改后的简历数据
+     * @param resumeJson 修改后的简历数据
+     * @param file 图片文件
      * @return ApiResponse<?>
      */
     @PutMapping("/update")
-    public ApiResponse<?> update(@RequestBody ResumeEntity resume) {
-        return resumeService.updateOne(resume);
+    public ApiResponse<?> update(@RequestParam("json") String resumeJson,
+                                 @RequestParam("file") MultipartFile file) {
+        return resumeService.updateOne(resumeJson, file);
     }
 
     /**
      * 逻辑删除简历数据
+     * @param delTime 删除时间
      * @param ids 需要删除的简历ID
      * @return ApiResponse<?>
      */
-    @DeleteMapping("/deleteLogical")
-    public ApiResponse<?> deleteLogical(@RequestBody List<String> ids) {
-        return resumeService.deleteLogical(ids);
+    @PutMapping("/deleteLogical")
+    public ApiResponse<?> deleteLogical(@RequestParam String delTime,
+                                        @RequestBody List<String> ids) {
+        return resumeService.deleteLogical(delTime, ids);
+    }
+
+    /**
+     * 还原简历数据
+     * @param ids 需要还原的简历ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/restore")
+    public ApiResponse<?> restore(@RequestBody List<String> ids,
+                                  @RequestParam String updateTime) {
+        return resumeService.restore(ids, updateTime);
     }
 
     /**

@@ -1,13 +1,11 @@
 package com.example.back_system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.example.back_system.entity.PermissionEntity;
 import com.example.back_system.entity.PositionEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.pojo.PositionDTO;
 
 import java.io.Serializable;
-import java.time.LocalDateTime;
 import java.util.List;
 
 public interface PositionService extends IService<PositionEntity> {
@@ -18,6 +16,18 @@ public interface PositionService extends IService<PositionEntity> {
      * @return ApiResponse<?>
      */
     ApiResponse<?> getPage(PositionDTO positionDTO);
+
+    /**
+     * 分页查询兼职数据（带字段和范围）
+     *
+     * @param pageNum  当前页数
+     * @param pageSize 每页条数
+     * @param field    字段名称
+     * @param range    值范围
+     * @param position    查询条件
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> getPageByRange(Integer pageNum, Integer pageSize, String field, List<String> range, String position);
 
     /**
      * 条件查询兼职数据
@@ -54,6 +64,14 @@ public interface PositionService extends IService<PositionEntity> {
      * @return ApiResponse<?>
      */
     ApiResponse<?> deleteLogical(String delTime, List<String> ids);
+
+    /**
+     * 还原兼职数据
+     * @param ids 需要还原的兼职ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> restore(List<String> ids, String updateTime);
 
     /**
      * 彻底删除兼职数据

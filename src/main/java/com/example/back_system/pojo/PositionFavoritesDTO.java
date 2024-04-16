@@ -16,6 +16,7 @@ public class PositionFavoritesDTO implements Serializable {
     private String workAddress;
     private Integer minSalary;
     private Integer maxSalary;
+    private String payrollPeriod;
     private String experienceRequest;
     private String degreeRequest;
     private Integer recruitsNumber;

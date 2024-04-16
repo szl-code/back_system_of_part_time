@@ -1,9 +1,9 @@
 package com.example.back_system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.example.back_system.entity.PositionTypeEntity;
 import com.example.back_system.entity.ResumeEntity;
 import com.example.back_system.pojo.ApiResponse;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.Serializable;
 import java.util.List;
@@ -36,24 +36,35 @@ public interface ResumeService extends IService<ResumeEntity> {
 
     /**
      * 添加简历数据
-     * @param resume 简历数据
+     * @param resumeJson 简历数据
+     * @param file 图片文件
      * @return ApiResponse<?>
      */
-    ApiResponse<?> addOne(ResumeEntity resume);
+    ApiResponse<?> addOne(String resumeJson, MultipartFile file);
 
     /**
      * 修改简历数据
-     * @param resume 修改后的简历数据
+     * @param resumeJson 修改后的简历数据
+     * @param file 图片文件
      * @return ApiResponse<?>
      */
-    ApiResponse<?> updateOne(ResumeEntity resume);
+    ApiResponse<?> updateOne(String resumeJson, MultipartFile file);
 
     /**
      * 逻辑删除简历数据
+     * @param delTime 删除时间
      * @param ids 需要删除的简历ID
      * @return ApiResponse<?>
      */
-    ApiResponse<?> deleteLogical(List<String> ids);
+    ApiResponse<?> deleteLogical(String delTime, List<String> ids);
+
+    /**
+     * 还原简历数据
+     * @param ids 需要还原的简历ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> restore(List<String> ids, String updateTime);
 
     /**
      * 彻底删除简历数据

@@ -1,10 +1,7 @@
 package com.example.back_system.controller;
 
-import com.example.back_system.entity.ChatRecordsEntity;
-import com.example.back_system.entity.PermissionEntity;
 import com.example.back_system.entity.RoleEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.service.PermissionService;
 import com.example.back_system.service.RoleService;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,7 +23,7 @@ public class RoleController {
      * @param role 角色数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/pageCondition")
+    @PostMapping("/pageCondition")
     public ApiResponse<?> pageCondition(@RequestParam Integer pageNum, @RequestParam Integer pageSize,
                                         @RequestBody RoleEntity role) {
         return roleService.getPage(pageNum, pageSize, role);
@@ -37,7 +34,7 @@ public class RoleController {
      * @param role 角色数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/condition")
+    @PostMapping("/condition")
     public ApiResponse<?> condition(@RequestBody RoleEntity role) {
         return roleService.getCondition(role);
     }
@@ -74,12 +71,24 @@ public class RoleController {
 
     /**
      * 逻辑删除角色数据
+     * @param delTime 删除时间
      * @param ids 需要删除的角色ID
      * @return ApiResponse<?>
      */
-    @DeleteMapping("/deleteLogical")
-    public ApiResponse<?> deleteLogical(@RequestBody List<String> ids) {
-        return roleService.deleteLogical(ids);
+    @PutMapping("/deleteLogical")
+    public ApiResponse<?> deleteLogical(@RequestParam String delTime, @RequestBody List<String> ids) {
+        return roleService.deleteLogical(delTime,ids);
+    }
+
+    /**
+     * 还原角色数据
+     * @param ids 需要还原的角色ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/restore")
+    public ApiResponse<?> restore(@RequestBody List<String> ids,@RequestParam String updateTime) {
+        return roleService.restore(ids,updateTime);
     }
 
     /**
@@ -92,4 +101,18 @@ public class RoleController {
         return roleService.deleteCompletely(ids);
     }
 
+    /**
+     * 启用、停用角色数据
+     *
+     * @param ids    需要启用、停用的角色ID
+     * @param status 启用或停用的状态
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/lockOrNot")
+    public ApiResponse<?> lockOrNot(@RequestBody List<String> ids,
+                                    @RequestParam String status,
+                                    @RequestParam String updateTime) {
+        return roleService.lockOrNot(ids, status, updateTime);
+    }
 }

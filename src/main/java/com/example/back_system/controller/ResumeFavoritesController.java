@@ -1,12 +1,8 @@
 package com.example.back_system.controller;
 
-import com.example.back_system.entity.ChatRecordsEntity;
-import com.example.back_system.entity.PositionFavoritesEntity;
 import com.example.back_system.entity.ResumeFavoritesEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.pojo.PositionFavoritesDTO;
 import com.example.back_system.pojo.ResumeFavoritesDTO;
-import com.example.back_system.service.PositionFavoritesService;
 import com.example.back_system.service.ResumeFavoritesService;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,7 +22,7 @@ public class ResumeFavoritesController {
      * @param resumeFavorite 收藏的简历数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/pageCondition")
+    @PostMapping("/pageCondition")
     public ApiResponse<?> pageCondition(@RequestBody ResumeFavoritesDTO resumeFavorite) {
         return resumeFavoritesService.getPage(resumeFavorite);
     }
@@ -36,7 +32,7 @@ public class ResumeFavoritesController {
      * @param resumeFavorite 收藏的简历数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/condition")
+    @PostMapping("/condition")
     public ApiResponse<?> condition(@RequestBody ResumeFavoritesDTO resumeFavorite) {
         return resumeFavoritesService.getCondition(resumeFavorite);
     }

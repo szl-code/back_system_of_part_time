@@ -10,6 +10,7 @@ import com.example.back_system.pojo.LoginUser;
 import com.example.back_system.pojo.LoginUserDTO;
 import com.example.back_system.service.LoginService;
 import com.example.back_system.utils.JwtUtil;
+import com.example.back_system.utils.RandomNickname;
 import com.example.back_system.utils.RedisCache;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -22,7 +23,6 @@ import org.springframework.util.ObjectUtils;
 
 import javax.annotation.Resource;
 import java.util.HashMap;
-import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
@@ -59,7 +59,7 @@ public class LoginServiceImpl implements LoginService {
             // 生成用户id
             String id = snowflakeIdGenerator.generateId();
             user.setUserId(id);
-            user.setNickname(generateRandomNickname(6));
+            user.setNickname(RandomNickname.generateRandomNickname(6));
             user.setAvatar("default.jpg");
             //密码加密后存储
             String encode = passwordEncoder.encode(user.getPassword());
@@ -72,22 +72,22 @@ public class LoginServiceImpl implements LoginService {
                 insert = userDao.insert(user);
             } catch (Exception e) {
                 e.printStackTrace();
-                return new ApiResponse<>(301,"电话号码或邮箱已被注册，换个试试？");
+                return new ApiResponse<>(301,"电话号码已被注册，换个试试？");
             }
-            //添加权限信息
+            // 添加角色权限信息
             UserRoleEntity userRole = new UserRoleEntity();
             userRole.setUserId(user.getUserId());
+            // 赋予未认证用户角色及其权限
             userRole.setRoleId("1");
             int insert1 = userRoleDao.insert(userRole);
             if (insert1<=0){
                 return new ApiResponse<>(300,"赋权失败，请联系管理员");
             }
-
             if (insert>0){
                 return new ApiResponse<>(200,"注册成功");
             }
         }
-        return new ApiResponse<>(300,"注册失败");
+        return new ApiResponse<>(300,"电话号码为空");
     }
 
     @Override
@@ -100,11 +100,12 @@ public class LoginServiceImpl implements LoginService {
             // 创建token
             String token = JwtUtil.createJwt(userId);
             // 将登录的用户数据存入redis并设置过期时间
-            redisCache.setCacheObject(userId, loginUser, 30, TimeUnit.SECONDS);
+            redisCache.setCacheObject(userId, loginUser, 7, TimeUnit.DAYS);
 
             HashMap<String, String> map = new HashMap<>();
             map.put("token", token);
             map.put("role", userRoleDao.selectById(userId).getRoleId());
+            map.put("avatar", userRoleDao.selectById(userId).getRoleId());
             return new ApiResponse<>(200, "登陆成功", map);
         } catch (Exception e) {
             e.printStackTrace();
@@ -149,26 +150,6 @@ public class LoginServiceImpl implements LoginService {
     public Boolean format(String tel){
         Matcher matcher = COMPILE.matcher(tel);
         return matcher.matches();
-    }
-
-    /**
-     * 生辰随机昵称
-     * @param length 长度
-     * @return String
-     */
-    public static String generateRandomNickname(int length) {
-        // 定义随机字符串的范围
-        String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-        Random random = new Random();
-        StringBuilder sb = new StringBuilder(length);
-
-        // 生成随机字符串
-        for (int i = 0; i < length; i++) {
-            int index = random.nextInt(characters.length());
-            sb.append(characters.charAt(index));
-        }
-
-        return "用户" + sb;
     }
 
 }

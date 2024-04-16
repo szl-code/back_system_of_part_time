@@ -22,7 +22,7 @@ public class PositionFavoritesController {
      * @param positionFavoritesDTO 收藏的兼职数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/pageCondition")
+    @PostMapping("/pageCondition")
     public ApiResponse<?> pageCondition(@RequestBody PositionFavoritesDTO positionFavoritesDTO) {
         return positionFavoritesService.getPage(positionFavoritesDTO);
     }
@@ -32,7 +32,7 @@ public class PositionFavoritesController {
      * @param positionFavoritesDTO 收藏的兼职数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/condition")
+    @PostMapping("/condition")
     public ApiResponse<?> condition(@RequestBody PositionFavoritesDTO positionFavoritesDTO) {
         return positionFavoritesService.getCondition(positionFavoritesDTO);
     }

@@ -1,9 +1,5 @@
 package com.example.back_system.pojo;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -27,6 +23,8 @@ public class PositionDTO implements Serializable {
     private Integer minSalary;
 
     private Integer maxSalary;
+
+    private String payrollPeriod;
 
     private String experienceRequest;
 

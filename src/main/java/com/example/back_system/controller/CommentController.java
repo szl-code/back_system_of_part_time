@@ -22,7 +22,7 @@ public class CommentController {
      * @param commentDTO 评价数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/pageCondition")
+    @PostMapping("/pageCondition")
     public ApiResponse<?> pageCondition(@RequestBody CommentDTO commentDTO) {
         return commentService.getPage(commentDTO);
     }
@@ -32,7 +32,7 @@ public class CommentController {
      * @param commentDTO 评价数据查询条件
      * @return ApiResponse<?>
      */
-    @GetMapping("/condition")
+    @PostMapping("/condition")
     public ApiResponse<?> condition(@RequestBody CommentDTO commentDTO) {
         return commentService.getCondition(commentDTO);
     }
@@ -73,9 +73,21 @@ public class CommentController {
      * @param ids 需要删除的评价ID
      * @return ApiResponse<?>
      */
-    @DeleteMapping("/deleteLogical")
+    @PutMapping("/deleteLogical")
     public ApiResponse<?> deleteLogical(@RequestParam String delTime, @RequestBody List<String> ids) {
         return commentService.deleteLogical(delTime, ids);
+    }
+
+    /**
+     * 还原评价数据
+     * @param ids 需要还原的评价ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/restore")
+    public ApiResponse<?> restore(@RequestBody List<String> ids,
+                                  @RequestParam String updateTime) {
+        return commentService.restore(ids, updateTime);
     }
 
     /**

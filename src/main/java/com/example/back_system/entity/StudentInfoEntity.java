@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
@@ -33,7 +34,7 @@ public class StudentInfoEntity implements Serializable {
     private String sex; // 性别（0 男，1 女）默认为0
 
     @TableField(value = "admission_year")
-    private LocalDateTime admissionYear;
+    private LocalDate admissionYear;
 
     @TableField(value = "academic")
     private String academic;

@@ -1,10 +1,8 @@
 package com.example.back_system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.example.back_system.entity.PositionFavoritesEntity;
 import com.example.back_system.entity.ResumeFavoritesEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.pojo.PositionFavoritesDTO;
 import com.example.back_system.pojo.ResumeFavoritesDTO;
 
 import java.io.Serializable;

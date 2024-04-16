@@ -1,11 +1,9 @@
 package com.example.back_system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.example.back_system.entity.RoleEntity;
 import com.example.back_system.entity.RolePermissionEntity;
 import com.example.back_system.pojo.ApiResponse;
 
-import java.io.Serializable;
 import java.util.List;
 
 public interface RolePermissionService extends IService<RolePermissionEntity> {

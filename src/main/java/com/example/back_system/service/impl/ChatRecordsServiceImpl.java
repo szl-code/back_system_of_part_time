@@ -131,6 +131,22 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsDao, ChatReco
     }
 
     @Override
+    public ApiResponse<?> restore(List<String> ids) {
+        ChatRecordsEntity record = new ChatRecordsEntity();
+        record.setDelFlag("0");
+        for (String id : ids) {
+            record.setRecordId(id);
+            try {
+                chatRecordsDao.updateById(record);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return new ApiResponse<>(300, "服务器异常，还原未全部完成");
+            }
+        }
+        return new ApiResponse<>(200, "还原成功");
+    }
+
+    @Override
     public ApiResponse<?> deleteCompletely(List<String> ids) {
         for (String id : ids) {
             try {

@@ -109,6 +109,22 @@ public class NotificationServiceImpl extends ServiceImpl<NotificationDao, Notifi
     }
 
     @Override
+    public ApiResponse<?> restore(List<String> ids) {
+        NotificationEntity notification = new NotificationEntity();
+        notification.setDelFlag("0");
+        for (String id : ids) {
+            notification.setNotificationId(id);
+            try {
+                notificationDao.updateById(notification);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return new ApiResponse<>(300, "服务器异常，还原未全部完成");
+            }
+        }
+        return new ApiResponse<>(200, "还原成功");
+    }
+
+    @Override
     public ApiResponse<?> deleteCompletely(List<String> ids) {
         for (String id : ids) {
             try {

@@ -1,10 +1,8 @@
 package com.example.back_system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.example.back_system.entity.PositionFavoritesEntity;
 import com.example.back_system.entity.PositionTypeEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.pojo.PositionFavoritesDTO;
 
 import java.io.Serializable;
 import java.util.List;
@@ -26,6 +24,13 @@ public interface PositionTypeService extends IService<PositionTypeEntity> {
      * @return ApiResponse<?>
      */
     ApiResponse<?> getCondition(PositionTypeEntity positionType);
+
+    /**
+     * 条件查询二级兼职分类数据
+     * @param positionType 二级兼职分类数据查询条件
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> getConditionSecond(PositionTypeEntity positionType);
 
     /**
      * 按主键查询兼职分类数据
@@ -50,10 +55,19 @@ public interface PositionTypeService extends IService<PositionTypeEntity> {
 
     /**
      * 逻辑删除兼职分类数据
+     * @param delTime 删除时间
      * @param ids 需要删除的兼职分类ID
      * @return ApiResponse<?>
      */
-    ApiResponse<?> deleteLogical(List<String> ids);
+    ApiResponse<?> deleteLogical(String delTime,List<String> ids);
+
+    /**
+     * 还原兼职分类数据
+     * @param ids 需要还原的兼职分类ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> restore(List<String> ids,String updateTime);
 
     /**
      * 彻底删除兼职分类数据

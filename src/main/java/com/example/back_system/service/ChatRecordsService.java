@@ -53,6 +53,13 @@ public interface ChatRecordsService extends IService<ChatRecordsEntity> {
     ApiResponse<?> deleteLogical(List<String> ids);
 
     /**
+     * 还原聊天数据
+     * @param ids 需要还原的聊天ID
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> restore(List<String> ids);
+
+    /**
      * 彻底删除聊天数据
      * @param ids 需要删除的聊天ID
      * @return ApiResponse<?>

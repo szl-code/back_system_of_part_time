@@ -133,6 +133,23 @@ public class CommentServiceImpl extends ServiceImpl<CommentDao, CommentEntity> i
     }
 
     @Override
+    public ApiResponse<?> restore(List<String> ids, String updateTime) {
+        CommentEntity commentEntity = new CommentEntity();
+        commentEntity.setDelFlag("0");
+        commentEntity.setUpdateTime(LocalDateTime.parse(updateTime));
+        for (String id : ids) {
+            commentEntity.setCommentId(id);
+            try {
+                commentDao.updateById(commentEntity);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return new ApiResponse<>(300, "服务器异常，还原未全部完成");
+            }
+        }
+        return new ApiResponse<>(200, "逻辑删除成功");
+    }
+
+    @Override
     public ApiResponse<?> deleteCompletely(List<String> ids) {
         for (String id : ids) {
             try {

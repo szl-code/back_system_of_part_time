@@ -22,8 +22,12 @@ public class CorsConfig implements WebMvcConfigurer {
                 .exposedHeaders("Authorization");
     }
 
-//    @Override
-//    public void addResourceHandlers(ResourceHandlerRegistry registry) {
-//        registry.addResourceHandler("/test/**").addResourceLocations("file:C:/Users/漂流派/Desktop/test/");
-//    }
+    /**
+     * 将图片保存地址映射为可访问路径
+     * @param registry 配置参数
+     */
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        registry.addResourceHandler("/test/**").addResourceLocations("file:C:/Users/漂流派/Desktop/test/");
+    }
 }

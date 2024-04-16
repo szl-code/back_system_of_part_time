@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.back_system.dao.UserRoleDao;
-import com.example.back_system.entity.RolePermissionEntity;
 import com.example.back_system.entity.UserRoleEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.UserRoleService;

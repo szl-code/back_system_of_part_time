@@ -3,7 +3,7 @@ package com.example.back_system.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.example.back_system.entity.EmployerInfoEntity;
 import com.example.back_system.pojo.ApiResponse;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.Serializable;
 import java.util.List;
@@ -18,6 +18,18 @@ public interface EmployerInfoService extends IService<EmployerInfoEntity> {
      * @return ApiResponse<?>
      */
     ApiResponse<?> getPage(Integer pageNum, Integer pageSize, EmployerInfoEntity employerInfo);
+
+    /**
+     * 分页查询雇主数据（带字段和范围）
+     *
+     * @param pageNum  当前页数
+     * @param pageSize 每页条数
+     * @param field    字段名称
+     * @param range    值范围
+     * @param employerInfo    查询条件
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> getPageByRange(Integer pageNum, Integer pageSize, String field, List<String> range, String employerInfo);
 
     /**
      * 条件查询雇主数据
@@ -42,17 +54,19 @@ public interface EmployerInfoService extends IService<EmployerInfoEntity> {
 
     /**
      * 添加雇主数据
-     * @param employerInfo 雇主数据
+     * @param employerInfoJson 雇主数据
+     * @param fileList 图片文件列表
      * @return ApiResponse<?>
      */
-    ApiResponse<?> addOne(EmployerInfoEntity employerInfo);
+    ApiResponse<?> addOne(String employerInfoJson, MultipartFile[] fileList);
 
     /**
      * 修改雇主数据
-     * @param employerInfo 修改后的雇主数据
+     * @param employerInfoJson 修改后的雇主数据
+     * @param fileList 图片文件列表
      * @return ApiResponse<?>
      */
-    ApiResponse<?> updateOne(EmployerInfoEntity employerInfo);
+    ApiResponse<?> updateOne(String employerInfoJson, MultipartFile[] fileList);
     /**
      * 逻辑删除雇主数据
      * @param delTime 删除时间
@@ -60,6 +74,14 @@ public interface EmployerInfoService extends IService<EmployerInfoEntity> {
      * @return ApiResponse<?>
      */
     ApiResponse<?> deleteLogical(String delTime, List<String> ids);
+
+    /**
+     * 还原雇主数据
+     * @param ids 需要还原的雇主ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> restore(List<String> ids, String updateTime);
 
     /**
      * 彻底删除雇主数据

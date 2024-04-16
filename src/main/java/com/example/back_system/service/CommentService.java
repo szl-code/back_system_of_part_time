@@ -54,6 +54,14 @@ public interface CommentService extends IService<CommentEntity> {
     ApiResponse<?> deleteLogical(String delTime, List<String> ids);
 
     /**
+     * 还原评价数据
+     * @param ids 需要还原的评价ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> restore(List<String> ids, String updateTime);
+
+    /**
      * 彻底删除评价数据
      * @param ids 需要删除的评价数据
      * @return ApiResponse<?>
