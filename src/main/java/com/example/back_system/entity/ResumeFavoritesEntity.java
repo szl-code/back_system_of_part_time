@@ -23,10 +23,10 @@ public class ResumeFavoritesEntity implements Serializable {
     @TableField(value = "user_id")
     private String userId; // 雇主用户ID
 
-    @TableField(value = "create_time")
-    private LocalDateTime createTime; // 收藏时间
+    @TableField(value = "collect_time")
+    private LocalDateTime collectTime; // 收藏时间
 
     @TableField(value = "del_flag")
-    private String delFlag = "0"; // 删除标志（0未删除，1已删除），默认为0
+    private String delFlag; // 删除标志（0未删除，1已删除），默认为0
 
 }

@@ -36,8 +36,6 @@ public class PositionTypeEntity implements Serializable {
     private LocalDateTime updateTime;
 
     @TableField(value = "del_flag")
-    private String delFlag = "0"; // 逻辑删除状态（0未删除 1已删除），默认为0
+    private String delFlag; // 逻辑删除状态（0未删除 1已删除），默认为0
 
-    @TableField(value = "description")
-    private String description;
 }

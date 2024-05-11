@@ -21,7 +21,7 @@ public class ResumeEntity implements Serializable {
     private String name;
 
     @TableField(value = "sex")
-    private String sex = "0"; // 性别（0 男，1 女）默认为0
+    private String sex; // 性别（0 男，1 女）默认为0
 
     @TableField(value = "tel")
     private String tel;
@@ -69,6 +69,6 @@ public class ResumeEntity implements Serializable {
     private LocalDateTime updateTime;
 
     @TableField(value = "del_flag")
-    private String delFlag = "0"; // 逻辑删除状态（0未删除 1已删除），默认为0
+    private String delFlag; // 逻辑删除状态（0未删除 1已删除），默认为0
 
 }

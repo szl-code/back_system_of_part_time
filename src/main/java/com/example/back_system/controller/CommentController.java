@@ -1,13 +1,14 @@
 package com.example.back_system.controller;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.back_system.entity.CommentEntity;
+import com.example.back_system.entity.UserEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.CommentService;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.io.Serializable;
+import java.util.List;
 
 @RestController
 @RequestMapping("/comment")
@@ -18,32 +19,89 @@ public class CommentController {
 
     /**
      * 分页条件查询评价数据
-     * @return response
+     * @param pageNum  当前页数
+     * @param pageSize 每页条数
+     * @param comment 评价数据查询条件
+     * @return ApiResponse<?>
      */
-    @GetMapping("/pageCondition")
-    public ApiResponse<?> page(@RequestParam Integer pageNum, @RequestParam Integer pageSize) {
-        Page<CommentEntity> page = new Page<>(pageNum, pageSize);
-        return new ApiResponse<>(200, "查询成功", commentService.page(page));
+    @PostMapping("/pageCondition")
+    public ApiResponse<?> pageCondition(@RequestParam Integer pageNum, @RequestParam Integer pageSize,
+                                        @RequestBody CommentEntity comment) {
+        return commentService.getPage(pageNum, pageSize, comment);
     }
 
     /**
      * 条件查询评价数据
-     * @return response
+     * @param comment 评价数据查询条件
+     * @return ApiResponse<?>
      */
-    @GetMapping("/condition")
-    public ApiResponse<?> app(@RequestParam Integer pageNum, @RequestParam Integer pageSize) {
-        Page<CommentEntity> page = new Page<>(pageNum, pageSize);
-        return new ApiResponse<>(200, "查询成功", commentService.page(page));
+    @PostMapping("/condition")
+    public ApiResponse<?> condition(@RequestBody CommentEntity comment) {
+        return commentService.getCondition(comment);
     }
 
     /**
      * 按主键查询评价数据
      * @param commentId 评价ID
-     * @return response
+     * @return ApiResponse<?>
      */
-    @GetMapping("/condition/{commentId}")
-    public ApiResponse<?> app(@PathVariable Serializable commentId) {
-        Page<CommentEntity> page = new Page<>(1, 1);
-        return new ApiResponse<>(200, "查询成功", commentService.page(page));
+    @GetMapping("/{commentId}")
+    public ApiResponse<?> getById(@PathVariable Serializable commentId) {
+        return commentService.getOneById(commentId);
     }
+
+    /**
+     * 添加评价数据
+     * @param comment 评价数据
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/add")
+    public ApiResponse<?> add(@RequestBody CommentEntity comment) {
+        return commentService.addOne(comment);
+    }
+
+    /**
+     * 修改评价数据
+     * @param comment 修改后的评价数据
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/update")
+    public ApiResponse<?> update(@RequestBody CommentEntity comment) {
+        return commentService.updateOne(comment);
+    }
+
+    /**
+     * 逻辑删除评价数据
+     * @param delTime 删除时间
+     * @param ids 需要删除的评价ID
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/deleteLogical")
+    public ApiResponse<?> deleteLogical(@RequestParam String delTime, @RequestBody List<String> ids) {
+        return commentService.deleteLogical(delTime, ids);
+    }
+
+    /**
+     * 还原评价数据
+     * @param ids 需要还原的评价ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/restore")
+    public ApiResponse<?> restore(@RequestBody List<String> ids,
+                                  @RequestParam String updateTime) {
+        return commentService.restore(ids, updateTime);
+    }
+
+    /**
+     * 彻底删除评价数据
+     * @param ids 需要删除的评价ID
+     * @return ApiResponse<?>
+     */
+    @DeleteMapping("/deleteCompletely")
+    public ApiResponse<?> deleteCompletely(@RequestBody List<String> ids) {
+        return commentService.deleteCompletely(ids);
+    }
+
+
 }
