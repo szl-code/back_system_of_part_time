@@ -1,11 +1,11 @@
 package com.example.back_system.dao;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.example.back_system.entity.PositionTypeEntity;
+import com.github.yulichang.base.MPJBaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
-public interface PositionTypeDao extends BaseMapper<PositionTypeEntity> {
+public interface PositionTypeDao extends MPJBaseMapper<PositionTypeEntity> {
 
 }
 

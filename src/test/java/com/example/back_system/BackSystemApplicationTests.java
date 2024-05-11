@@ -1,16 +1,20 @@
 package com.example.back_system;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.example.back_system.dao.*;
 import com.example.back_system.entity.CommentEntity;
+import com.example.back_system.entity.UserEntity;
 import com.example.back_system.service.CommentService;
 import org.junit.jupiter.api.Test;
+import org.modelmapper.ModelMapper;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @SpringBootTest
 class BackSystemApplicationTests {
@@ -62,6 +66,56 @@ class BackSystemApplicationTests {
 
     @Resource
     private CommentService commentService;
+
+    @Test
+    void test6() {
+        List<UserEntity> page = userDao.selectList(
+                new LambdaQueryWrapper<UserEntity>().eq(UserEntity::getDelFlag, "2"));
+        System.out.println("page = " + page);
+    }
+
+    @Test
+    void testMapChange() {
+//        Map<Object, Object> map = new HashMap<>();
+//        map.put("commentId","123");
+//        map.put("message","八戒");
+//        map.put("score","666");
+//        map.put("createTime","-999999999-01-01T00:00:00");
+//
+//        CommentDTO map1 = new ModelMapper().map(map, CommentDTO.class);
+//        System.out.println("map1 = " + map1);
+    }
+
+    @Test
+    void testJoin() {
+//        List<CommentEntity> commentEntities = commentDao.selectList(new QueryWrapper<>());
+//        List<CommentDTO> commentDTOS = new ArrayList<>();
+//        ModelMapper modelMapper = new ModelMapper();
+//        for (CommentEntity commentEntity : commentEntities) {
+//            UserEntity student = userDao.selectById(commentEntity.getStudentId());
+//            UserEntity employer = userDao.selectById(commentEntity.getEmployerId());
+//            CommentDTO map = modelMapper.map(commentEntity, CommentDTO.class);
+//            map.setStudentNickname(student.getNickname());
+//            map.setStudentAvatar(student.getAvatar());
+//            map.setEmployerNickname(employer.getNickname());
+//            map.setEmployerAvatar(employer.getAvatar());
+//            commentDTOS.add(map);
+//        }
+//
+//        System.out.println("commentDTOS = " + commentDTOS);
+
+//        Page<CommentDTO> commentDTOPage = commentDao.selectJoinPage(new Page<>(1, 1), CommentDTO.class,
+//                new MPJLambdaWrapper<CommentEntity>()
+//                        .selectAll(CommentEntity.class)
+//                        .selectAs("user1", UserEntity::getNickname, CommentDTO::getStudentUsername)
+//                        .selectAs("user1", UserEntity::getAvatar, CommentDTO::getStudentAvatar)
+//                        .selectAs("user2", UserEntity::getNickname, CommentDTO::getEmployerUsername)
+//                        .selectAs("user2", UserEntity::getAvatar, CommentDTO::getEmployerAvatar)
+//                        .leftJoin(UserEntity.class, "user1", UserEntity::getUserId, CommentEntity::getStudentId)
+//                        .leftJoin(UserEntity.class, "user2", UserEntity::getUserId, CommentEntity::getEmployerId));
+//
+//        System.out.println("commentDTOPage = " + commentDTOPage);
+    }
 
     @Test
     void contextLoads() {
