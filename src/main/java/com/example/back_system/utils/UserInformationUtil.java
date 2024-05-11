@@ -11,7 +11,7 @@ public class UserInformationUtil {
      * 获取用户信息
      * @return LoginUser
      */
-    public LoginUser userInformation(){
+    public static LoginUser userInformation(){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return (LoginUser) authentication.getPrincipal();
     }

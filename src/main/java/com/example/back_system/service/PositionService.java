@@ -3,7 +3,6 @@ package com.example.back_system.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.example.back_system.entity.PositionEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.pojo.PositionDTO;
 
 import java.io.Serializable;
 import java.util.List;
@@ -12,10 +11,12 @@ public interface PositionService extends IService<PositionEntity> {
 
     /**
      * 分页条件查询兼职数据
-     * @param positionDTO 兼职数据查询条件
+     * @param pageNum  当前页数
+     * @param pageSize 每页条数
+     * @param position 兼职数据查询条件
      * @return ApiResponse<?>
      */
-    ApiResponse<?> getPage(PositionDTO positionDTO);
+    ApiResponse<?> getPage(Integer pageNum, Integer pageSize, PositionEntity position);
 
     /**
      * 分页查询兼职数据（带字段和范围）
@@ -31,10 +32,10 @@ public interface PositionService extends IService<PositionEntity> {
 
     /**
      * 条件查询兼职数据
-     * @param positionDTO 兼职数据查询条件
+     * @param position 兼职数据查询条件
      * @return ApiResponse<?>
      */
-    ApiResponse<?> getCondition(PositionDTO positionDTO);
+    ApiResponse<?> getCondition(PositionEntity position);
 
     /**
      * 按主键查询兼职数据

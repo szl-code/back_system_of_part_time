@@ -1,18 +1,15 @@
 package com.example.back_system.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.back_system.config.SnowflakeIdGenerator;
 import com.example.back_system.dao.PositionFavoritesDao;
-import com.example.back_system.entity.PositionEntity;
 import com.example.back_system.entity.PositionFavoritesEntity;
-import com.example.back_system.entity.UserEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.pojo.PositionFavoritesDTO;
 import com.example.back_system.service.PositionFavoritesService;
-import com.github.yulichang.wrapper.MPJLambdaWrapper;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
 
 import javax.annotation.Resource;
 import java.io.Serializable;
@@ -22,49 +19,23 @@ import java.util.List;
 public class PositionFavoritesServiceImpl extends ServiceImpl<PositionFavoritesDao, PositionFavoritesEntity> implements PositionFavoritesService {
 
     @Resource
-    private ModelMapper modelMapper;
-
-    @Resource
     private PositionFavoritesDao positionFavoritesDao;
 
     @Resource
     private SnowflakeIdGenerator snowflakeIdGenerator;
 
     @Override
-    public ApiResponse<?> getPage(PositionFavoritesDTO positionFavoritesDTO) {
-        PositionFavoritesEntity map = modelMapper.map(positionFavoritesDTO, PositionFavoritesEntity.class);
-        Page<PositionFavoritesDTO> page = new Page<>(positionFavoritesDTO.getPageNum(), positionFavoritesDTO.getPageSize());
-        try {
-            Page<PositionFavoritesDTO> positionFavoritesDTOPage = positionFavoritesDao.selectJoinPage(page, PositionFavoritesDTO.class,
-                    new MPJLambdaWrapper<>(map)
-                            .selectAll(PositionFavoritesEntity.class)
-                            .select("position_name", "work_address", "min_salary", "max_salary",
-                                    "payroll_period", "experience_request", "degree_request", "recruits_number")
-                            .selectAs("user", UserEntity::getNickname, PositionFavoritesDTO::getUserNickname)
-                            .selectAs("user", UserEntity::getAvatar, PositionFavoritesDTO::getUserAvatar)
-                            .leftJoin(PositionEntity.class, "position", PositionEntity::getPositionId, PositionFavoritesEntity::getPositionId)
-                            .leftJoin(UserEntity.class, "user", UserEntity::getUserId, PositionFavoritesEntity::getUserId));
-            return new ApiResponse<>(200, "查询成功", positionFavoritesDTOPage);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return new ApiResponse<>(300, "服务器异常");
+    public ApiResponse<?> getPageCondition(Integer pageNum, Integer pageSize, PositionFavoritesEntity positionFavorite) {
+        if (ObjectUtils.isEmpty(pageNum)) {
+            pageNum = 1;
         }
-    }
-
-    @Override
-    public ApiResponse<?> getCondition(PositionFavoritesDTO positionFavoritesDTO) {
-        PositionFavoritesEntity map = modelMapper.map(positionFavoritesDTO, PositionFavoritesEntity.class);
+        if (ObjectUtils.isEmpty(pageSize)) {
+            pageSize = 10;
+        }
+        Page<PositionFavoritesEntity> page = new Page<>(pageNum, pageSize);
         try {
-            List<PositionFavoritesDTO> positionFavoritesDTOList = positionFavoritesDao.selectJoinList(PositionFavoritesDTO.class,
-                    new MPJLambdaWrapper<>(map)
-                            .selectAll(PositionFavoritesEntity.class)
-                            .select("position_name", "work_address", "min_salary", "max_salary",
-                                    "payroll_period", "experience_request", "degree_request", "recruits_number")
-                            .selectAs("u", UserEntity::getNickname, PositionFavoritesDTO::getUserNickname)
-                            .selectAs("u", UserEntity::getAvatar, PositionFavoritesDTO::getUserAvatar)
-                            .leftJoin(PositionEntity.class, "p", PositionEntity::getPositionId, PositionFavoritesEntity::getPositionId)
-                            .leftJoin(UserEntity.class, "u", UserEntity::getUserId, PositionFavoritesEntity::getUserId));
-            return new ApiResponse<>(200, "查询成功", positionFavoritesDTOList);
+            Page<PositionFavoritesEntity> positionFavoritePage = positionFavoritesDao.selectPage(page, new QueryWrapper<>(positionFavorite));
+            return new ApiResponse<>(200, "查询成功", positionFavoritePage);
         } catch (Exception e) {
             e.printStackTrace();
             return new ApiResponse<>(300, "服务器异常");
@@ -74,16 +45,7 @@ public class PositionFavoritesServiceImpl extends ServiceImpl<PositionFavoritesD
     @Override
     public ApiResponse<?> getOneById(Serializable positionFavoritesId) {
         try {
-            PositionFavoritesDTO positionFavorite = positionFavoritesDao.selectJoinOne(PositionFavoritesDTO.class,
-                    new MPJLambdaWrapper<PositionFavoritesEntity>()
-                            .selectAll(PositionFavoritesEntity.class)
-                            .select("position_name", "work_address", "min_salary", "max_salary",
-                                    "payroll_period", "experience_request", "degree_request", "recruits_number")
-                            .selectAs("u", UserEntity::getNickname, PositionFavoritesDTO::getUserNickname)
-                            .selectAs("u", UserEntity::getAvatar, PositionFavoritesDTO::getUserAvatar)
-                            .leftJoin(PositionEntity.class, "p", PositionEntity::getPositionId, PositionFavoritesEntity::getPositionId)
-                            .leftJoin(UserEntity.class, "u", UserEntity::getUserId, PositionFavoritesEntity::getUserId)
-                            .eq("position_favorites_id", positionFavoritesId));
+            PositionFavoritesEntity positionFavorite = positionFavoritesDao.selectById(positionFavoritesId);
             return new ApiResponse<>(200, "查询成功", positionFavorite);
         } catch (Exception e) {
             e.printStackTrace();
@@ -98,17 +60,6 @@ public class PositionFavoritesServiceImpl extends ServiceImpl<PositionFavoritesD
         try {
             positionFavoritesDao.insert(positionFavorites);
             return new ApiResponse<>(200, "添加成功");
-        } catch (Exception e) {
-            e.printStackTrace();
-            return new ApiResponse<>(300, "服务器异常");
-        }
-    }
-
-    @Override
-    public ApiResponse<?> updateOne(PositionFavoritesEntity positionFavorites) {
-        try {
-            positionFavoritesDao.updateById(positionFavorites);
-            return new ApiResponse<>(200, "修改成功");
         } catch (Exception e) {
             e.printStackTrace();
             return new ApiResponse<>(300, "服务器异常");
@@ -138,9 +89,25 @@ public class PositionFavoritesServiceImpl extends ServiceImpl<PositionFavoritesD
                 positionFavoritesDao.deleteById(id);
             } catch (Exception e) {
                 e.printStackTrace();
-                return new ApiResponse<>(300, "服务器异常，删除未全部完成");
+                return new ApiResponse<>(300, "服务器异常，彻底删除未全部完成");
             }
         }
-        return new ApiResponse<>(200, "逻辑删除成功");
+        return new ApiResponse<>(200, "彻底删除成功");
+    }
+
+    @Override
+    public ApiResponse<?> restore(List<String> ids) {
+        PositionFavoritesEntity positionFavorite = new PositionFavoritesEntity();
+        positionFavorite.setDelFlag("0");
+        for (String id : ids) {
+            positionFavorite.setPositionFavoritesId(id);
+            try {
+                positionFavoritesDao.updateById(positionFavorite);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return new ApiResponse<>(300, "服务器异常，还原未全部完成");
+            }
+        }
+        return new ApiResponse<>(200, "还原成功");
     }
 }

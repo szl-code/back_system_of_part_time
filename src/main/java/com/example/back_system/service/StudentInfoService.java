@@ -74,6 +74,22 @@ public interface StudentInfoService extends IService<StudentInfoEntity> {
     ApiResponse<?> updateOne(StudentInfoEntity studentInfo);
 
     /**
+     * 同意学生认证数据
+     * @param studentInfoId 学生ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> agree(String studentInfoId, String updateTime);
+
+    /**
+     * 拒绝学生认证数据
+     * @param studentInfoId 学生ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> refuse(String studentInfoId, String updateTime);
+
+    /**
      * 逻辑删除学生数据
      * @param delTime 删除时间
      * @param ids 需要删除的学生ID

@@ -104,6 +104,30 @@ public class EmployerInfoController {
     }
 
     /**
+     * 同意雇主认证数据
+     * @param employerInfoId 雇主ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/agree")
+    public ApiResponse<?> agree(@RequestParam String employerInfoId,
+                                @RequestParam String updateTime) {
+        return employerInfoService.agree(employerInfoId,updateTime);
+    }
+
+    /**
+     * 拒绝雇主认证数据
+     * @param employerInfoId 雇主ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/refuse")
+    public ApiResponse<?> refuse(@RequestParam String employerInfoId,
+                                 @RequestParam String updateTime) {
+        return employerInfoService.refuse(employerInfoId,updateTime);
+    }
+
+    /**
      * 逻辑删除雇主数据
      * @param delTime 删除时间
      * @param ids 需要删除的雇主ID

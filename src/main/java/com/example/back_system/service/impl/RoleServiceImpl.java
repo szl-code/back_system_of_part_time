@@ -1,14 +1,19 @@
 package com.example.back_system.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.back_system.config.SnowflakeIdGenerator;
 import com.example.back_system.dao.RoleDao;
+import com.example.back_system.dao.RolePermissionDao;
+import com.example.back_system.dao.UserRoleDao;
 import com.example.back_system.entity.RoleEntity;
+import com.example.back_system.entity.RolePermissionEntity;
+import com.example.back_system.entity.UserRoleEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.RoleService;
-import org.modelmapper.ModelMapper;
+import com.example.back_system.utils.UserInformationUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
@@ -25,6 +30,12 @@ public class RoleServiceImpl extends ServiceImpl<RoleDao, RoleEntity> implements
 
     @Resource
     private SnowflakeIdGenerator snowflakeIdGenerator;
+
+    @Resource
+    private RolePermissionDao rolePermissionDao;
+
+    @Resource
+    private UserRoleDao userRoleDao;
 
     @Override
     public ApiResponse<?> getPage(Integer pageNum, Integer pageSize, RoleEntity role) {
@@ -70,6 +81,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleDao, RoleEntity> implements
     public ApiResponse<?> addOne(RoleEntity role) {
         // 生成ID
         role.setRoleId(snowflakeIdGenerator.generateId());
+        role.setCreateBy(UserInformationUtil.userInformation().getUser().getUserId());
         try {
             roleDao.insert(role);
             return new ApiResponse<>(200, "添加成功");
@@ -82,6 +94,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleDao, RoleEntity> implements
     @Override
     public ApiResponse<?> updateOne(RoleEntity role) {
         try {
+            role.setUpdateBy(UserInformationUtil.userInformation().getUser().getUserId());
             roleDao.updateById(role);
             return new ApiResponse<>(200, "修改成功");
         } catch (Exception e) {
@@ -94,6 +107,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleDao, RoleEntity> implements
     public ApiResponse<?> deleteLogical(String delTime, List<String> ids) {
         RoleEntity role = new RoleEntity();
         role.setDelFlag("1");
+        role.setUpdateBy(UserInformationUtil.userInformation().getUser().getUserId());
         role.setUpdateTime(LocalDateTime.parse(delTime));
         for (String id : ids) {
             role.setRoleId(id);
@@ -111,6 +125,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleDao, RoleEntity> implements
     public ApiResponse<?> restore(List<String> ids, String updateTime) {
         RoleEntity role = new RoleEntity();
         role.setDelFlag("0");
+        role.setUpdateBy(UserInformationUtil.userInformation().getUser().getUserId());
         role.setUpdateTime(LocalDateTime.parse(updateTime));
         for (String id : ids) {
             role.setRoleId(id);
@@ -129,6 +144,10 @@ public class RoleServiceImpl extends ServiceImpl<RoleDao, RoleEntity> implements
         for (String id : ids) {
             try {
                 roleDao.deleteById(id);
+                rolePermissionDao.delete(new LambdaQueryWrapper<RolePermissionEntity>()
+                        .eq(RolePermissionEntity::getRoleId,id));
+                userRoleDao.delete(new LambdaQueryWrapper<UserRoleEntity>()
+                        .eq(UserRoleEntity::getRoleId,id));
             } catch (Exception e) {
                 e.printStackTrace();
                 return new ApiResponse<>(300, "服务器异常，删除未全部完成");
@@ -141,6 +160,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleDao, RoleEntity> implements
     public ApiResponse<?> lockOrNot(List<String> ids, String status, String updateTime) {
         RoleEntity role = new RoleEntity();
         role.setStatus(status);
+        role.setUpdateBy(UserInformationUtil.userInformation().getUser().getUserId());
         role.setUpdateTime(LocalDateTime.parse(updateTime));
         for (String id : ids) {
             role.setRoleId(id);

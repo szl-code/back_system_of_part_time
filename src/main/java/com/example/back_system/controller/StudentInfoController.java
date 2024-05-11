@@ -118,6 +118,28 @@ public class StudentInfoController {
     }
 
     /**
+     * 同意学生认证数据
+     * @param studentInfoId 学生ID
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/agree")
+    public ApiResponse<?> agree(@RequestParam String studentInfoId,
+                                @RequestParam String updateTime) {
+        return studentInfoService.agree(studentInfoId,updateTime);
+    }
+
+    /**
+     * 拒绝学生认证数据
+     * @param studentInfoId 学生ID
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/refuse")
+    public ApiResponse<?> refuse(@RequestParam String studentInfoId,
+                                 @RequestParam String updateTime) {
+        return studentInfoService.refuse(studentInfoId,updateTime);
+    }
+
+    /**
      * 逻辑删除学生数据
      *
      * @param delTime 删除时间

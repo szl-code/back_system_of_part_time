@@ -1,15 +1,16 @@
 package com.example.back_system.service.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.back_system.config.SnowflakeIdGenerator;
 import com.example.back_system.dao.PositionDao;
 import com.example.back_system.entity.*;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.pojo.PositionDTO;
 import com.example.back_system.service.PositionService;
 import com.example.back_system.utils.ImageUtil;
+import com.example.back_system.utils.UserInformationUtil;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
@@ -33,24 +34,17 @@ public class PositionServiceImpl extends ServiceImpl<PositionDao, PositionEntity
     private SnowflakeIdGenerator snowflakeIdGenerator;
 
     @Override
-    public ApiResponse<?> getPage(PositionDTO positionDTO) {
-        PositionEntity map = modelMapper.map(positionDTO, PositionEntity.class);
-        Page<PositionDTO> page = new Page<>(positionDTO.getPageNum(), positionDTO.getPageSize());
+    public ApiResponse<?> getPage(Integer pageNum, Integer pageSize, PositionEntity position) {
+        if (ObjectUtils.isEmpty(pageNum)) {
+            pageNum = 1;
+        }
+        if (ObjectUtils.isEmpty(pageSize)) {
+            pageSize = 10;
+        }
+        Page<PositionEntity> page = new Page<>(pageNum, pageSize);
         try {
-            Page<PositionDTO> positionDTOPage = positionDao.selectJoinPage(page, PositionDTO.class,
-                    new MPJLambdaWrapper<>(map)
-                            .selectAll(PositionEntity.class)
-                            .selectAs("type", PositionTypeEntity::getName, PositionDTO::getPositionTypeName)
-                            .selectAs("user", UserEntity::getNickname, PositionDTO::getUserNickname)
-                            .selectAs("user", UserEntity::getAvatar, PositionDTO::getUserAvatar)
-                            .leftJoin(PositionTypeEntity.class, "type", PositionTypeEntity::getPositionTypeId, PositionEntity::getPositionType)
-                            .leftJoin(UserEntity.class, "user", UserEntity::getUserId, PositionEntity::getUserId));
-            if(!positionDTOPage.getRecords().isEmpty()) {
-                for (PositionDTO dto : positionDTOPage.getRecords()) {
-                    dto.setUserAvatar(ImageUtil.imagePathAccessible(dto.getUserAvatar(),"user"));
-                }
-            }
-            return new ApiResponse<>(200, "查询成功", positionDTOPage);
+            Page<PositionEntity> positionPage = positionDao.selectPage(page, new QueryWrapper<>(position));
+            return new ApiResponse<>(200, "查询成功", positionPage);
         } catch (Exception e) {
             e.printStackTrace();
             return new ApiResponse<>(300, "服务器异常");
@@ -66,24 +60,11 @@ public class PositionServiceImpl extends ServiceImpl<PositionDao, PositionEntity
         if (ObjectUtils.isEmpty(pageSize)) {
             pageSize = 10;
         }
-        Page<PositionDTO> page = new Page<>(pageNum, pageSize);
+        Page<PositionEntity> page = new Page<>(pageNum, pageSize);
         try {
             PositionEntity info = JSON.parseObject(position, PositionEntity.class);
-            Page<PositionDTO> positionDTOPage = positionDao.selectJoinPage(page, PositionDTO.class,
-                    new MPJLambdaWrapper<>(info)
-                            .selectAll(PositionEntity.class)
-                            .selectAs("type2", PositionTypeEntity::getName, PositionDTO::getPositionTypeName)
-                            .selectAs("user2", UserEntity::getNickname, PositionDTO::getUserNickname)
-                            .selectAs("user2", UserEntity::getAvatar, PositionDTO::getUserAvatar)
-                            .leftJoin(PositionTypeEntity.class, "type2", PositionTypeEntity::getPositionTypeId, PositionEntity::getPositionType)
-                            .leftJoin(UserEntity.class, "user2", UserEntity::getUserId, PositionEntity::getUserId)
-                            .in("t."+field,range));
-            if(!positionDTOPage.getRecords().isEmpty()) {
-                for (PositionDTO dto : positionDTOPage.getRecords()) {
-                    dto.setUserAvatar(ImageUtil.imagePathAccessible(dto.getUserAvatar(),"user"));
-                }
-            }
-            return new ApiResponse<>(200, "查询成功", positionDTOPage);
+            Page<PositionEntity> positionPage = positionDao.selectPage(page, new QueryWrapper<>(info).in(field,range));
+            return new ApiResponse<>(200, "查询成功", positionPage);
         } catch (Exception e) {
             e.printStackTrace();
             return new ApiResponse<>(300, "服务器异常");
@@ -91,23 +72,10 @@ public class PositionServiceImpl extends ServiceImpl<PositionDao, PositionEntity
     }
 
     @Override
-    public ApiResponse<?> getCondition(PositionDTO positionDTO) {
-        PositionEntity map = modelMapper.map(positionDTO, PositionEntity.class);
+    public ApiResponse<?> getCondition(PositionEntity position) {
         try {
-            List<PositionDTO> positionDTOList = positionDao.selectJoinList(PositionDTO.class,
-                    new MPJLambdaWrapper<>(map)
-                            .selectAll(PositionEntity.class)
-                            .selectAs("t1", PositionTypeEntity::getName, PositionDTO::getPositionTypeName)
-                            .selectAs("u", UserEntity::getNickname, PositionDTO::getUserNickname)
-                            .selectAs("u", UserEntity::getAvatar, PositionDTO::getUserAvatar)
-                            .leftJoin(PositionTypeEntity.class, "t1", PositionTypeEntity::getPositionTypeId, PositionEntity::getPositionType)
-                            .leftJoin(UserEntity.class, "u", UserEntity::getUserId, PositionEntity::getUserId));
-            if(!positionDTOList.isEmpty()) {
-                for (PositionDTO dto : positionDTOList) {
-                    dto.setUserAvatar(ImageUtil.imagePathAccessible(dto.getUserAvatar(),"user"));
-                }
-            }
-            return new ApiResponse<>(200, "查询成功", positionDTOList);
+            List<PositionEntity> positionList = positionDao.selectList(new QueryWrapper<>(position));
+            return new ApiResponse<>(200, "查询成功", positionList);
         } catch (Exception e) {
             e.printStackTrace();
             return new ApiResponse<>(300, "服务器异常");
@@ -117,18 +85,7 @@ public class PositionServiceImpl extends ServiceImpl<PositionDao, PositionEntity
     @Override
     public ApiResponse<?> getOneById(Serializable positionId) {
         try {
-            PositionDTO position = positionDao.selectJoinOne(PositionDTO.class,
-                    new MPJLambdaWrapper<PositionEntity>()
-                            .selectAll(PositionEntity.class)
-                            .selectAs("t1", PositionTypeEntity::getName, PositionDTO::getPositionTypeName)
-                            .selectAs("u", UserEntity::getNickname, PositionDTO::getUserNickname)
-                            .selectAs("u", UserEntity::getAvatar, PositionDTO::getUserAvatar)
-                            .leftJoin(PositionTypeEntity.class, "t1", PositionTypeEntity::getPositionTypeId, PositionEntity::getPositionType)
-                            .leftJoin(UserEntity.class, "u", UserEntity::getUserId, PositionEntity::getUserId)
-                            .eq("position_id", positionId));
-            if(!ObjectUtils.isEmpty(position)) {
-                position.setUserAvatar(ImageUtil.imagePathAccessible(position.getUserAvatar(),"user"));
-            }
+            PositionEntity position = positionDao.selectById(positionId);
             return new ApiResponse<>(200, "查询成功", position);
         } catch (Exception e) {
             e.printStackTrace();
@@ -140,6 +97,7 @@ public class PositionServiceImpl extends ServiceImpl<PositionDao, PositionEntity
     public ApiResponse<?> addOne(PositionEntity position) {
         // 生成ID
         position.setPositionId(snowflakeIdGenerator.generateId());
+        position.setCreateBy(UserInformationUtil.userInformation().getUser().getUserId());
         try {
             positionDao.insert(position);
             return new ApiResponse<>(200, "添加成功");
@@ -151,6 +109,7 @@ public class PositionServiceImpl extends ServiceImpl<PositionDao, PositionEntity
 
     @Override
     public ApiResponse<?> updateOne(PositionEntity position) {
+        position.setUpdateBy(UserInformationUtil.userInformation().getUser().getUserId());
         try {
             positionDao.updateById(position);
             return new ApiResponse<>(200, "修改成功");
@@ -164,6 +123,7 @@ public class PositionServiceImpl extends ServiceImpl<PositionDao, PositionEntity
     public ApiResponse<?> deleteLogical(String delTime, List<String> ids) {
         PositionEntity position = new PositionEntity();
         position.setDelFlag("1");
+        position.setUpdateBy(UserInformationUtil.userInformation().getUser().getUserId());
         position.setUpdateTime(LocalDateTime.parse(delTime));
         for (String id : ids) {
             position.setPositionId(id);
@@ -181,6 +141,7 @@ public class PositionServiceImpl extends ServiceImpl<PositionDao, PositionEntity
     public ApiResponse<?> restore(List<String> ids, String updateTime) {
         PositionEntity position = new PositionEntity();
         position.setDelFlag("0");
+        position.setUpdateBy(UserInformationUtil.userInformation().getUser().getUserId());
         position.setUpdateTime(LocalDateTime.parse(updateTime));
         for (String id : ids) {
             position.setPositionId(id);

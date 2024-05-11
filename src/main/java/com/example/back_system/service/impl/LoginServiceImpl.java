@@ -9,10 +9,12 @@ import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.pojo.LoginUser;
 import com.example.back_system.pojo.LoginUserDTO;
 import com.example.back_system.service.LoginService;
+import com.example.back_system.utils.ImageUtil;
 import com.example.back_system.utils.JwtUtil;
 import com.example.back_system.utils.RandomNickname;
 import com.example.back_system.utils.RedisCache;
 import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -44,6 +46,9 @@ public class LoginServiceImpl implements LoginService {
     private SnowflakeIdGenerator snowflakeIdGenerator;
     @Resource
     private PasswordEncoder passwordEncoder;
+
+    @Value("${token.expired:7}")
+    private Integer expireTime;
 
     private static final Pattern COMPILE=Pattern.compile("^1[3-9]\\d{9}$");
 
@@ -100,12 +105,17 @@ public class LoginServiceImpl implements LoginService {
             // 创建token
             String token = JwtUtil.createJwt(userId);
             // 将登录的用户数据存入redis并设置过期时间
-            redisCache.setCacheObject(userId, loginUser, 7, TimeUnit.DAYS);
+            redisCache.setCacheObject(userId, loginUser, expireTime, TimeUnit.DAYS);
 
             HashMap<String, String> map = new HashMap<>();
             map.put("token", token);
             map.put("role", userRoleDao.selectById(userId).getRoleId());
-            map.put("avatar", userRoleDao.selectById(userId).getRoleId());
+            map.put("avatar", ImageUtil.imagePathAccessible(loginUser.getUser().getAvatar(),"user"));
+            map.put("nickname", loginUser.getUser().getNickname());
+            map.put("userId", loginUser.getUser().getUserId());
+            map.put("tel", loginUser.getUser().getTel());
+            map.put("status", loginUser.getUser().getStatus());
+            map.put("userType", loginUser.getUser().getUserType());
             return new ApiResponse<>(200, "登陆成功", map);
         } catch (Exception e) {
             e.printStackTrace();

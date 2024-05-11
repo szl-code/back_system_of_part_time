@@ -3,7 +3,7 @@ package com.example.back_system.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.example.back_system.entity.PositionFavoritesEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.pojo.PositionFavoritesDTO;
+import org.springframework.web.bind.annotation.*;
 
 import java.io.Serializable;
 import java.util.List;
@@ -11,25 +11,44 @@ import java.util.List;
 public interface PositionFavoritesService extends IService<PositionFavoritesEntity> {
 
     /**
-     * 分页条件查询收藏的兼职数据
-     * @param positionFavoritesDTO 收藏的兼职数据查询条件
+     * 分页条件查询兼职收藏数据
+     *
+     * @param pageNum  当前页数
+     * @param pageSize 每页条数
+     * @param positionFavorite     兼职收藏数据查询条件
      * @return ApiResponse<?>
      */
-    ApiResponse<?> getPage(PositionFavoritesDTO positionFavoritesDTO);
+    ApiResponse<?> getPageCondition(Integer pageNum, Integer pageSize, PositionFavoritesEntity positionFavorite);
 
     /**
-     * 条件查询收藏的兼职数据
-     * @param positionFavoritesDTO 收藏的兼职数据查询条件
-     * @return ApiResponse<?>
-     */
-    ApiResponse<?> getCondition(PositionFavoritesDTO positionFavoritesDTO);
-
-    /**
-     * 按主键查询收藏的兼职数据
-     * @param positionFavoritesId 收藏的兼职ID
+     * 按主键查询兼职收藏数据
+     *
+     * @param positionFavoritesId 兼职收藏ID
      * @return ApiResponse<?>
      */
     ApiResponse<?> getOneById(Serializable positionFavoritesId);
+
+    /**
+     * 逻辑删除兼职收藏数据
+     * @param ids 需要删除的兼职收藏ID
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> deleteLogical(List<String> ids);
+
+    /**
+     * 彻底删除兼职收藏数据
+     *
+     * @param ids 需要删除的兼职收藏ID
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> deleteCompletely(List<String> ids);
+
+    /**
+     * 还原兼职收藏数据
+     * @param ids 需要还原的兼职收藏ID
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> restore(@RequestBody List<String> ids);
 
     /**
      * 添加收藏的兼职数据
@@ -37,26 +56,5 @@ public interface PositionFavoritesService extends IService<PositionFavoritesEnti
      * @return ApiResponse<?>
      */
     ApiResponse<?> addOne(PositionFavoritesEntity positionFavorites);
-
-    /**
-     * 修改收藏的兼职数据
-     * @param positionFavorites 修改后的收藏的兼职数据
-     * @return ApiResponse<?>
-     */
-    ApiResponse<?> updateOne(PositionFavoritesEntity positionFavorites);
-
-    /**
-     * 逻辑删除收藏的兼职数
-     * @param ids 需要删除的收藏的兼职ID
-     * @return ApiResponse<?>
-     */
-    ApiResponse<?> deleteLogical(List<String> ids);
-
-    /**
-     * 彻底删除兼职数据
-     * @param ids 需要删除的兼职ID
-     * @return ApiResponse<?>
-     */
-    ApiResponse<?> deleteCompletely(List<String> ids);
 
 }

@@ -4,6 +4,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtBuilder;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
@@ -28,11 +29,11 @@ public class JwtUtil {
      */
     public static String jwtKey;
 
-//    @Value("${token.expired:7}")
-    private Integer ttl = 7;
+    @Value("${token.expired:7}")
+    private Integer ttl;
 
-//    @Value("${token.key:maintain}")
-    private String key = "part_time";
+    @Value("${token.key:partTime}")
+    private String key;
 
     @PostConstruct
     public void initKeyAndTtl() {

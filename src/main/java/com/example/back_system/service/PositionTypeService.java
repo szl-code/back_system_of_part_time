@@ -14,9 +14,9 @@ public interface PositionTypeService extends IService<PositionTypeEntity> {
      * @param pageNum 当前页数
      * @param pageSize 每页条数
      * @param positionType 兼职分类数据查询条件
-     * @return ApiResponse<?>
+     * @return ApiResponse<?> 返回的是未封装的一级和二级分类数据
      */
-    ApiResponse<?> getPage(Integer pageNum, Integer pageSize, PositionTypeEntity positionType);
+    ApiResponse<?> getPageUnboxed(Integer pageNum, Integer pageSize, PositionTypeEntity positionType);
 
     /**
      * 条件查询兼职分类数据
@@ -75,5 +75,12 @@ public interface PositionTypeService extends IService<PositionTypeEntity> {
      * @return ApiResponse<?>
      */
     ApiResponse<?> deleteCompletely(List<String> ids);
+
+    /**
+     * 条件查询一级兼职分类数据
+     * @param positionType 兼职分类数据查询条件
+     * @return ApiResponse<?> 一级分类数据
+     */
+    ApiResponse<?> conditionFirst(PositionTypeEntity positionType);
 
 }

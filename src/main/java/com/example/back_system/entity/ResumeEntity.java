@@ -53,9 +53,6 @@ public class ResumeEntity implements Serializable {
     @TableField(value = "self_evaluation")
     private String selfEvaluation;
 
-    @TableField(value = "position_interest")
-    private String positionInterest;
-
     @TableField(value = "user_id")
     private String userId; // 大学生用户ID
 

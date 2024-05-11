@@ -17,8 +17,11 @@ public class NotificationEntity implements Serializable {
     @TableId(value = "notification_id", type = IdType.ASSIGN_UUID)
     private String notificationId;
 
+    @TableField(value = "title")
+    private String title; // 通知标题
+
     @TableField(value = "message")
-    private String message; // 消息通知内容
+    private String message; // 通知内容
 
     @TableField(value = "sender_id")
     private String senderId; // 发送者ID

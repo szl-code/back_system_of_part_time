@@ -2,15 +2,17 @@ package com.example.back_system.service.impl;
 
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.back_system.config.SnowflakeIdGenerator;
-import com.example.back_system.dao.UserDao;
-import com.example.back_system.entity.UserEntity;
+import com.example.back_system.dao.*;
+import com.example.back_system.entity.*;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.UserService;
 import com.example.back_system.utils.ImageUtil;
 import com.example.back_system.utils.RandomNickname;
+import com.example.back_system.utils.UserInformationUtil;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
@@ -32,6 +34,24 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
 
     @Resource
     private PasswordEncoder passwordEncoder;
+
+    @Resource
+    private ResumeDao resumeDao;
+
+    @Resource
+    private ResumeFavoritesDao resumeFavoritesDao;
+
+    @Resource
+    private UserRoleDao userRoleDao;
+
+    @Resource
+    private PositionDao positionDao;
+
+    @Resource
+    private PositionFavoritesDao positionFavoritesDao;
+
+    @Resource
+    private EmployerFavoritesDao employerFavoritesDao;
 
     @Override
     public ApiResponse<?> getPage(Integer pageNum, Integer pageSize, UserEntity user) {
@@ -87,8 +107,9 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
     }
 
     @Override
-    public ApiResponse<?> addOne(String userJson, MultipartFile file) {
+    public ApiResponse<?> unverifiedUserAdd(String userJson, MultipartFile file) {
         UserEntity user = JSON.parseObject(userJson, UserEntity.class);
+        user.setCreateBy(UserInformationUtil.userInformation().getUser().getUserId());
         // 生成ID
         user.setUserId(snowflakeIdGenerator.generateId());
         if (ObjectUtils.isEmpty(user.getNickname())) {
@@ -96,6 +117,8 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
         }
         // 密码加密
         user.setPassword(passwordEncoder.encode(user.getPassword()));
+        user.setStatus("0");
+        user.setUserType("0");
         // 若 file 文件不为空
         if (!file.isEmpty()) {
             String avatar = ImageUtil.imageHandler(file, user.getUserId(), "user");
@@ -105,17 +128,54 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
         }
         try {
             userDao.insert(user);
-            return new ApiResponse<>(200, "添加成功");
+            UserRoleEntity userRole = new UserRoleEntity();
+            userRole.setUserId(user.getUserId());
+            userRole.setRoleId("1");
+            userRoleDao.insert(userRole);
+            return new ApiResponse<>(200, "添加成功", user.getUserId());
         } catch (Exception e) {
             e.printStackTrace();
-            return new ApiResponse<>(300, "服务器异常");
+            return new ApiResponse<>(300, "手机号已存在");
+        }
+    }
+
+    @Override
+    public ApiResponse<?> auditorUserAdd(String userJson, MultipartFile file) {
+        UserEntity user = JSON.parseObject(userJson, UserEntity.class);
+        user.setCreateBy(UserInformationUtil.userInformation().getUser().getUserId());
+        // 生成ID
+        user.setUserId(snowflakeIdGenerator.generateId());
+        if (ObjectUtils.isEmpty(user.getNickname())) {
+            user.setNickname(RandomNickname.generateRandomNickname());
+        }
+        // 密码加密
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        user.setStatus("1");
+        user.setUserType("4");
+        // 若 file 文件不为空
+        if (!file.isEmpty()) {
+            String avatar = ImageUtil.imageHandler(file, user.getUserId(), "user");
+            user.setAvatar(avatar);
+        } else {
+            user.setAvatar("default.jpg");
+        }
+        try {
+            userDao.insert(user);
+            UserRoleEntity userRole = new UserRoleEntity();
+            userRole.setUserId(user.getUserId());
+            userRole.setRoleId("5");
+            userRoleDao.insert(userRole);
+            return new ApiResponse<>(200, "添加成功", user.getUserId());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "手机号已存在");
         }
     }
 
     @Override
     public ApiResponse<?> updateOne(String userJson, MultipartFile file) {
         UserEntity user = JSON.parseObject(userJson, UserEntity.class);
-        System.out.println("user = " + user);
+        user.setUpdateBy(UserInformationUtil.userInformation().getUser().getUserId());
         if (!file.isEmpty()) {
             String avatar = ImageUtil.imageHandler(file, user.getUserId(), "user");
             user.setAvatar(avatar);
@@ -137,6 +197,7 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
     public ApiResponse<?> deleteLogical(String delTime, List<String> ids) {
         UserEntity user = new UserEntity();
         user.setDelFlag("1");
+        user.setUpdateBy(UserInformationUtil.userInformation().getUser().getUserId());
         user.setUpdateTime(LocalDateTime.parse(delTime));
         for (String id : ids) {
             user.setUserId(id);
@@ -154,7 +215,20 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
     public ApiResponse<?> deleteCompletely(List<String> ids) {
         for (String id : ids) {
             try {
+                // 删除用户
                 userDao.deleteById(id);
+                // 删除user_role表中对应的信息
+                userRoleDao.delete(new QueryWrapper<UserRoleEntity>().eq("user_id",id));
+                // 删除简历信息
+                resumeDao.delete(new QueryWrapper<ResumeEntity>().eq("user_id",id));
+                // 删除兼职岗位信息
+                positionDao.delete(new QueryWrapper<PositionEntity>().eq("user_id",id));
+                // 删除收藏简历信息
+                resumeFavoritesDao.delete(new QueryWrapper<ResumeFavoritesEntity>().eq("user_id",id));
+                // 删除收藏兼职岗位信息
+                positionFavoritesDao.delete(new QueryWrapper<PositionFavoritesEntity>().eq("user_id",id));
+                // 删除收藏雇主信息
+                employerFavoritesDao.delete(new QueryWrapper<EmployerFavoritesEntity>().eq("user_id",id));
             } catch (Exception e) {
                 e.printStackTrace();
                 return new ApiResponse<>(300, "服务器异常，删除未全部完成");
@@ -167,6 +241,7 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
     public ApiResponse<?> lockOrNot(List<String> ids, String status, String updateTime) {
         UserEntity user = new UserEntity();
         user.setStatus(status);
+        user.setUpdateBy(UserInformationUtil.userInformation().getUser().getUserId());
         user.setUpdateTime(LocalDateTime.parse(updateTime));
         for (String id : ids) {
             user.setUserId(id);
@@ -184,6 +259,7 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
     public ApiResponse<?> restore(List<String> ids, String updateTime) {
         UserEntity user = new UserEntity();
         user.setDelFlag("0");
+        user.setUpdateBy(UserInformationUtil.userInformation().getUser().getUserId());
         user.setUpdateTime(LocalDateTime.parse(updateTime));
         for (String id : ids) {
             user.setUserId(id);
@@ -198,17 +274,38 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
     }
 
     @Override
-    public ApiResponse<?> updateImage(MultipartFile multipartFile, String userId) {
+    public ApiResponse<?> updateImage(MultipartFile multipartFile, String updateTime) {
         try {
-//            if (ObjectUtils.isEmpty(userId)) {
-//                userId = userInformationUtils.userInformationId();
-//            }
             UserEntity user = new UserEntity();
+            String userId = UserInformationUtil.userInformation().getUser().getUserId();
             user.setUserId(userId);
             String avatarPath = ImageUtil.imageHandler(multipartFile, userId, "user");
             user.setAvatar(avatarPath);
+            user.setUpdateBy(userId);
+            user.setUpdateTime(LocalDateTime.parse(updateTime));
             userDao.updateById(user);
             return new ApiResponse<>(200, ImageUtil.imagePathAccessible(avatarPath, "user"));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "服务器异常，头像修改失败");
+        }
+    }
+
+    @Override
+    public ApiResponse<?> updatePassword(String password, String newPassword, String updateTime) {
+        try {
+            UserEntity user = UserInformationUtil.userInformation().getUser();
+            if(passwordEncoder.matches(password,user.getPassword())) {
+                String encodePassword = passwordEncoder.encode(newPassword);
+                userDao.update(null, new LambdaUpdateWrapper<UserEntity>()
+                        .set(UserEntity::getPassword,encodePassword)
+                        .set(UserEntity::getUpdateBy,user.getUserId())
+                        .set(UserEntity::getUpdateTime,LocalDateTime.parse(updateTime))
+                        .eq(UserEntity::getUserId,user.getUserId()));
+                return new ApiResponse<>(200, "密码修改成功");
+            } else {
+                return new ApiResponse<>(300, "原密码错误");
+            }
         } catch (Exception e) {
             e.printStackTrace();
             return new ApiResponse<>(300, "服务器异常，头像修改失败");

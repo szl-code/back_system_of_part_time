@@ -1,8 +1,8 @@
 package com.example.back_system.controller;
 
 import com.example.back_system.entity.ChatRecordsEntity;
+import com.example.back_system.entity.UserEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.pojo.ChatRecordsDTO;
 import com.example.back_system.service.ChatRecordsService;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,22 +19,25 @@ public class ChatRecordsController {
 
     /**
      * 分页条件查询聊天数据
-     * @param chatRecordsDTO 聊天数据查询条件
+     * @param pageNum  当前页数
+     * @param pageSize 每页条数
+     * @param chatRecords 聊天数据查询条件
      * @return ApiResponse<?>
      */
     @PostMapping("/pageCondition")
-    public ApiResponse<?> pageCondition(@RequestBody ChatRecordsDTO chatRecordsDTO) {
-        return chatRecordsService.getPage(chatRecordsDTO);
+    public ApiResponse<?> pageCondition(@RequestParam Integer pageNum, @RequestParam Integer pageSize,
+                                        @RequestBody ChatRecordsEntity chatRecords) {
+        return chatRecordsService.getPage(pageNum, pageSize, chatRecords);
     }
 
     /**
      * 条件查询聊天数据
-     * @param chatRecordsDTO 聊天数据查询条件
+     * @param chatRecords 聊天数据查询条件
      * @return ApiResponse<?>
      */
     @PostMapping("/condition")
-    public ApiResponse<?> condition(@RequestBody ChatRecordsDTO chatRecordsDTO) {
-        return chatRecordsService.getCondition(chatRecordsDTO);
+    public ApiResponse<?> condition(@RequestBody ChatRecordsEntity chatRecords) {
+        return chatRecordsService.getCondition(chatRecords);
     }
 
     /**

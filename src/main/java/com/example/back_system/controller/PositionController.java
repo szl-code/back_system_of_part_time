@@ -1,8 +1,8 @@
 package com.example.back_system.controller;
 
+import com.example.back_system.entity.CommentEntity;
 import com.example.back_system.entity.PositionEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.pojo.PositionDTO;
 import com.example.back_system.service.PositionService;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,12 +19,15 @@ public class PositionController {
 
     /**
      * 分页条件查询兼职数据
-     * @param positionDTO 兼职数据查询条件
+     * @param pageNum  当前页数
+     * @param pageSize 每页条数
+     * @param position 兼职数据查询条件
      * @return ApiResponse<?>
      */
     @PostMapping("/pageCondition")
-    public ApiResponse<?> pageCondition(@RequestBody PositionDTO positionDTO) {
-        return positionService.getPage(positionDTO);
+    public ApiResponse<?> pageCondition(@RequestParam Integer pageNum, @RequestParam Integer pageSize,
+                                        @RequestBody PositionEntity position) {
+        return positionService.getPage(pageNum, pageSize, position);
     }
 
     /**
@@ -48,12 +51,12 @@ public class PositionController {
 
     /**
      * 条件查询兼职数据
-     * @param positionDTO 兼职数据查询条件
+     * @param position 兼职数据查询条件
      * @return ApiResponse<?>
      */
     @PostMapping("/condition")
-    public ApiResponse<?> condition(@RequestBody PositionDTO positionDTO) {
-        return positionService.getCondition(positionDTO);
+    public ApiResponse<?> condition(@RequestBody PositionEntity position) {
+        return positionService.getCondition(position);
     }
 
     /**

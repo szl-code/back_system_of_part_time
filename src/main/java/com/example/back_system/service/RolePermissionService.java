@@ -59,4 +59,13 @@ public interface RolePermissionService extends IService<RolePermissionEntity> {
      */
     ApiResponse<?> deleteByIds(List<RolePermissionEntity> ids);
 
+    /**
+     * 根据角色ID和操作标志修改角色权限数据
+     *
+     * @param roleId 角色ID
+     * @param permissionList 权限列表
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> updateByRoleId(String roleId, List<String> permissionList);
+
 }

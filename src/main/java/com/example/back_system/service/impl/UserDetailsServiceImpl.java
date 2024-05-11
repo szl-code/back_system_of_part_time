@@ -28,9 +28,9 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         // 根据电话号码查询用户信息
         UserEntity user = userDao.selectOne(new QueryWrapper<UserEntity>()
-                .eq("status",0)
-                .eq("del_flag",0)
-                .and(wrapper->wrapper.eq("tel",username))
+                .ne("status","2")
+                .eq("del_flag","0")
+                .eq("tel",username)
         );
 
         if (ObjectUtils.isEmpty(user)){
@@ -43,9 +43,11 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 .leftJoin(RoleEntity.class, "r", RoleEntity::getRoleId, RolePermissionEntity::getRoleId)
                 .leftJoin(UserRoleEntity.class, "ur", UserRoleEntity::getRoleId, RoleEntity::getRoleId)
                 .and(
-                        sql -> sql.eq(UserRoleEntity::getUserId, "1")
+                        sql -> sql.eq(UserRoleEntity::getUserId, user.getUserId())
                                 .eq(RoleEntity::getStatus, "0")
-                                .eq(PermissionEntity::getStatus, "0"))
+                                .eq(RoleEntity::getDelFlag, "0")
+                                .eq(PermissionEntity::getStatus, "0")
+                                .eq(PermissionEntity::getDelFlag, "0"))
         );
         List<String> pathList = list.stream()
                 .map(Object::toString)

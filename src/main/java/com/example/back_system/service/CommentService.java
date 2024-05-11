@@ -3,7 +3,6 @@ package com.example.back_system.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.example.back_system.entity.CommentEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.pojo.CommentDTO;
 
 import java.io.Serializable;
 import java.util.List;
@@ -12,17 +11,19 @@ public interface CommentService extends IService<CommentEntity> {
 
     /**
      * 分页条件查询评价数据
-     * @param commentDTO 评价数据分页查询条件
+     * @param pageNum  当前页数
+     * @param pageSize 每页条数
+     * @param comment 评价数据分页查询条件
      * @return ApiResponse<?>
      */
-    ApiResponse<?> getPage(CommentDTO commentDTO);
+    ApiResponse<?> getPage(Integer pageNum, Integer pageSize, CommentEntity comment);
 
     /**
      * 条件查询评价数据
-     * @param commentDTO 评价数据查询条件
+     * @param comment 评价数据查询条件
      * @return ApiResponse<?>
      */
-    ApiResponse<?> getCondition(CommentDTO commentDTO);
+    ApiResponse<?> getCondition(CommentEntity comment);
 
     /**
      * 根据评价ID查询评价数据

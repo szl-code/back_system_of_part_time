@@ -10,7 +10,7 @@ import com.example.back_system.entity.ResumeEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.ResumeService;
 import com.example.back_system.utils.ImageUtil;
-import org.modelmapper.ModelMapper;
+import com.example.back_system.utils.UserInformationUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -28,9 +28,6 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeDao, ResumeEntity> impl
 
     @Resource
     private SnowflakeIdGenerator snowflakeIdGenerator;
-
-    @Resource
-    private ModelMapper modelMapper;
 
     @Override
     public ApiResponse<?> getPage(Integer pageNum, Integer pageSize, ResumeEntity resume) {
@@ -93,6 +90,7 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeDao, ResumeEntity> impl
             resume.setResumeId(snowflakeIdGenerator.generateId());
             String photo = ImageUtil.imageHandler(file, resume.getResumeId(), "resume");
             resume.setPhoto(photo);
+            resume.setCreateBy(UserInformationUtil.userInformation().getUser().getUserId());
             resumeDao.insert(resume);
             return new ApiResponse<>(200, "添加成功");
         } catch (Exception e) {
@@ -109,6 +107,7 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeDao, ResumeEntity> impl
                 String photo = ImageUtil.imageHandler(file, resume.getResumeId(), "resume");
                 resume.setPhoto(photo);
             }
+            resume.setUpdateBy(UserInformationUtil.userInformation().getUser().getUserId());
             resumeDao.updateById(resume);
             return new ApiResponse<>(200, "修改成功");
         } catch (Exception e) {
@@ -121,6 +120,7 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeDao, ResumeEntity> impl
     public ApiResponse<?> deleteLogical(String delTime, List<String> ids) {
         ResumeEntity resume = new ResumeEntity();
         resume.setDelFlag("1");
+        resume.setUpdateBy(UserInformationUtil.userInformation().getUser().getUserId());
         resume.setUpdateTime(LocalDateTime.parse(delTime));
         for (String id : ids) {
             resume.setResumeId(id);
@@ -138,6 +138,7 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeDao, ResumeEntity> impl
     public ApiResponse<?> restore(List<String> ids, String updateTime) {
         ResumeEntity resume = new ResumeEntity();
         resume.setDelFlag("0");
+        resume.setUpdateBy(UserInformationUtil.userInformation().getUser().getUserId());
         resume.setUpdateTime(LocalDateTime.parse(updateTime));
         for (String id : ids) {
             resume.setResumeId(id);

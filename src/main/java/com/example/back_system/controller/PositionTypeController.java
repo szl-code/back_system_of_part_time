@@ -21,28 +21,18 @@ public class PositionTypeController {
      * @param pageNum 当前页数
      * @param pageSize 每页条数
      * @param positionType 兼职分类数据查询条件
-     * @return ApiResponse<?>
+     * @return ApiResponse<?> 返回的是未封装的一级和二级分类数据
      */
-    @PostMapping("/pageCondition")
-    public ApiResponse<?> pageCondition(@RequestParam Integer pageNum, @RequestParam Integer pageSize,
+    @PostMapping("/pageConditionUnboxed")
+    public ApiResponse<?> pageConditionUnboxed(@RequestParam Integer pageNum, @RequestParam Integer pageSize,
                                         @RequestBody PositionTypeEntity positionType) {
-        return positionTypeService.getPage(pageNum, pageSize, positionType);
-    }
-
-    /**
-     * 条件查询兼职分类数据
-     * @param positionType 兼职分类数据查询条件
-     * @return ApiResponse<?>
-     */
-    @PostMapping("/condition")
-    public ApiResponse<?> condition(@RequestBody PositionTypeEntity positionType) {
-        return positionTypeService.getCondition(positionType);
+        return positionTypeService.getPageUnboxed(pageNum, pageSize, positionType);
     }
 
     /**
      * 条件查询二级兼职分类数据
      * @param positionType 二级兼职分类数据查询条件
-     * @return ApiResponse<?>
+     * @return ApiResponse<?> 二级兼职分类数据
      */
     @PostMapping("/conditionSecond")
     public ApiResponse<?> conditionSecond(@RequestBody PositionTypeEntity positionType) {
@@ -110,6 +100,16 @@ public class PositionTypeController {
     @DeleteMapping("/deleteCompletely")
     public ApiResponse<?> deleteCompletely(@RequestBody List<String> ids) {
         return positionTypeService.deleteCompletely(ids);
+    }
+
+    /**
+     * 条件查询一级兼职分类数据
+     * @param positionType 兼职分类数据查询条件
+     * @return ApiResponse<?> 一级分类数据
+     */
+    @PostMapping("/conditionFirst")
+    public ApiResponse<?> conditionFirst(@RequestBody PositionTypeEntity positionType) {
+        return positionTypeService.conditionFirst(positionType);
     }
 
 }

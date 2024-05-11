@@ -67,6 +67,23 @@ public interface EmployerInfoService extends IService<EmployerInfoEntity> {
      * @return ApiResponse<?>
      */
     ApiResponse<?> updateOne(String employerInfoJson, MultipartFile[] fileList);
+
+    /**
+     * 同意雇主认证数据
+     * @param employerInfoId 雇主ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> agree(String employerInfoId, String updateTime);
+
+    /**
+     * 拒绝雇主认证数据
+     * @param employerInfoId 雇主ID
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> refuse(String employerInfoId, String updateTime);
+
     /**
      * 逻辑删除雇主数据
      * @param delTime 删除时间

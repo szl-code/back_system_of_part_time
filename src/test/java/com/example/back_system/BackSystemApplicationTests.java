@@ -1,24 +1,16 @@
 package com.example.back_system;
 
-import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.back_system.dao.*;
 import com.example.back_system.entity.CommentEntity;
 import com.example.back_system.entity.UserEntity;
-import com.example.back_system.pojo.CommentDTO;
 import com.example.back_system.service.CommentService;
-import com.github.yulichang.query.MPJQueryWrapper;
-import com.github.yulichang.wrapper.MPJLambdaWrapper;
-import net.sf.jsqlparser.expression.DateTimeLiteralExpression;
 import org.junit.jupiter.api.Test;
 import org.modelmapper.ModelMapper;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import javax.annotation.Resource;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -84,14 +76,14 @@ class BackSystemApplicationTests {
 
     @Test
     void testMapChange() {
-        Map<Object, Object> map = new HashMap<>();
-        map.put("commentId","123");
-        map.put("message","八戒");
-        map.put("score","666");
-        map.put("createTime","-999999999-01-01T00:00:00");
-
-        CommentDTO map1 = new ModelMapper().map(map, CommentDTO.class);
-        System.out.println("map1 = " + map1);
+//        Map<Object, Object> map = new HashMap<>();
+//        map.put("commentId","123");
+//        map.put("message","八戒");
+//        map.put("score","666");
+//        map.put("createTime","-999999999-01-01T00:00:00");
+//
+//        CommentDTO map1 = new ModelMapper().map(map, CommentDTO.class);
+//        System.out.println("map1 = " + map1);
     }
 
     @Test

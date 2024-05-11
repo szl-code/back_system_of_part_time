@@ -34,12 +34,22 @@ public interface UserService extends IService<UserEntity> {
     ApiResponse<?> getOneById(Serializable userId);
 
     /**
-     * 添加用户数据
+     * 添加未认证用户
+     *
      * @param userJson 用户数据
-     * @param file 用户t头像文件
+     * @param file     用户头像文件
      * @return ApiResponse<?>
      */
-    ApiResponse<?> addOne(String userJson, MultipartFile file);
+    ApiResponse<?> unverifiedUserAdd(String userJson, MultipartFile file);
+
+    /**
+     * 添加审核员用户
+     *
+     * @param userJson 用户数据
+     * @param file     用户头像文件
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> auditorUserAdd(String userJson, MultipartFile file);
 
     /**
      * 修改用户数据
@@ -65,7 +75,7 @@ public interface UserService extends IService<UserEntity> {
     ApiResponse<?> deleteCompletely(List<String> ids);
 
     /**
-     * 启用、停用用户数据
+     * 启用、停用用户数据（针对无认证信息的用户）
      * @param ids 需要启用、停用的用户ID
      * @param status 启用或停用的状态
      * @param updateTime 修改时间
@@ -82,11 +92,21 @@ public interface UserService extends IService<UserEntity> {
     ApiResponse<?> restore(List<String> ids,String updateTime);
 
     /**
-     * 根据id修改用户头像
+     * 修改当前登录的用户的头像
      *
      * @param multipartFile 头像文件
-     * @param userId 用户id
+     * @param updateTime 修改时间
      * @return ApiResponse<?>
      */
-    ApiResponse<?> updateImage(MultipartFile multipartFile, String userId);
+    ApiResponse<?> updateImage(MultipartFile multipartFile, String updateTime);
+
+    /**
+     * 修改当前登录的用户密码
+     * @param password 原密码
+     * @param newPassword 新密码
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> updatePassword(String password, String newPassword, String updateTime);
+
 }

@@ -20,11 +20,11 @@ public class CommentEntity implements Serializable {
     @TableField(value = "message")
     private String message;
 
-    @TableField(value = "student_id")
-    private String studentId; // 评价的大学生用户ID
+    @TableField(value = "student_user_id")
+    private String studentUserId; // 评价的大学生用户ID
 
-    @TableField(value = "employer_id")
-    private String employerId; // 被评价的雇主ID
+    @TableField(value = "employer_info_id")
+    private String employerInfoId; // 被评价的雇主ID
 
     @TableField(value = "score")
     private Double score; // 评分

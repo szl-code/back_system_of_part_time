@@ -1,5 +1,6 @@
 package com.example.back_system.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.back_system.config.SnowflakeIdGenerator;
@@ -7,11 +8,11 @@ import com.example.back_system.dao.ChatRecordsDao;
 import com.example.back_system.entity.ChatRecordsEntity;
 import com.example.back_system.entity.UserEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.pojo.ChatRecordsDTO;
 import com.example.back_system.service.ChatRecordsService;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
 
 import javax.annotation.Resource;
 import java.io.Serializable;
@@ -30,20 +31,17 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsDao, ChatReco
     private SnowflakeIdGenerator snowflakeIdGenerator;
 
     @Override
-    public ApiResponse<?> getPage(ChatRecordsDTO chatRecordsDTO) {
-        ChatRecordsEntity map = modelMapper.map(chatRecordsDTO, ChatRecordsEntity.class);
-        Page<ChatRecordsDTO> page = new Page<>(chatRecordsDTO.getPageNum(), chatRecordsDTO.getPageSize());
+    public ApiResponse<?> getPage(Integer pageNum, Integer pageSize, ChatRecordsEntity chatRecords) {
+        if (ObjectUtils.isEmpty(pageNum)) {
+            pageNum = 1;
+        }
+        if (ObjectUtils.isEmpty(pageSize)) {
+            pageSize = 10;
+        }
+        Page<ChatRecordsEntity> page = new Page<>(pageNum, pageSize);
         try {
-            Page<ChatRecordsDTO> chatRecordsDTOPage = chatRecordsDao.selectJoinPage(page, ChatRecordsDTO.class,
-                    new MPJLambdaWrapper<>(map)
-                            .selectAll(ChatRecordsEntity.class)
-                            .selectAs("user1", UserEntity::getNickname, ChatRecordsDTO::getSenderNickname)
-                            .selectAs("user1", UserEntity::getAvatar, ChatRecordsDTO::getSenderAvatar)
-                            .selectAs("user2", UserEntity::getNickname, ChatRecordsDTO::getReceiverNickname)
-                            .selectAs("user2", UserEntity::getAvatar, ChatRecordsDTO::getReceiverAvatar)
-                            .leftJoin(UserEntity.class, "user1", UserEntity::getUserId, ChatRecordsEntity::getSenderId)
-                            .leftJoin(UserEntity.class, "user2", UserEntity::getUserId, ChatRecordsEntity::getReceiverId));
-            return new ApiResponse<>(200, "查询成功", chatRecordsDTOPage);
+            Page<ChatRecordsEntity> chatRecordPage = chatRecordsDao.selectPage(page, new QueryWrapper<>(chatRecords));
+            return new ApiResponse<>(200, "查询成功", chatRecordPage);
         } catch (Exception e) {
             e.printStackTrace();
             return new ApiResponse<>(300, "服务器异常");
@@ -51,19 +49,10 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsDao, ChatReco
     }
 
     @Override
-    public ApiResponse<?> getCondition(ChatRecordsDTO chatRecordsDTO) {
-        ChatRecordsEntity map = modelMapper.map(chatRecordsDTO, ChatRecordsEntity.class);
+    public ApiResponse<?> getCondition(ChatRecordsEntity chatRecords) {
         try {
-            List<ChatRecordsDTO> chatRecordsDTOList = chatRecordsDao.selectJoinList(ChatRecordsDTO.class,
-                    new MPJLambdaWrapper<>(map)
-                            .selectAll(ChatRecordsEntity.class)
-                            .selectAs("a", UserEntity::getNickname, ChatRecordsDTO::getSenderNickname)
-                            .selectAs("a", UserEntity::getAvatar, ChatRecordsDTO::getSenderAvatar)
-                            .selectAs("b", UserEntity::getNickname, ChatRecordsDTO::getReceiverNickname)
-                            .selectAs("b", UserEntity::getAvatar, ChatRecordsDTO::getReceiverAvatar)
-                            .leftJoin(UserEntity.class, "a", UserEntity::getUserId, ChatRecordsEntity::getSenderId)
-                            .leftJoin(UserEntity.class, "b", UserEntity::getUserId, ChatRecordsEntity::getReceiverId));
-            return new ApiResponse<>(200, "查询成功", chatRecordsDTOList);
+            List<ChatRecordsEntity> chatRecordsList = chatRecordsDao.selectList(new QueryWrapper<>(chatRecords));
+            return new ApiResponse<>(200, "查询成功", chatRecordsList);
         } catch (Exception e) {
             e.printStackTrace();
             return new ApiResponse<>(300, "服务器异常");
@@ -73,17 +62,8 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsDao, ChatReco
     @Override
     public ApiResponse<?> getOneById(Serializable recordId) {
         try {
-            ChatRecordsDTO chatRecordsDTO = chatRecordsDao.selectJoinOne(ChatRecordsDTO.class,
-                    new MPJLambdaWrapper<ChatRecordsEntity>()
-                            .selectAll(ChatRecordsEntity.class)
-                            .selectAs("a", UserEntity::getNickname, ChatRecordsDTO::getSenderNickname)
-                            .selectAs("a", UserEntity::getAvatar, ChatRecordsDTO::getSenderAvatar)
-                            .selectAs("b", UserEntity::getNickname, ChatRecordsDTO::getReceiverNickname)
-                            .selectAs("b", UserEntity::getAvatar, ChatRecordsDTO::getReceiverAvatar)
-                            .leftJoin(UserEntity.class, "a", UserEntity::getUserId, ChatRecordsEntity::getSenderId)
-                            .leftJoin(UserEntity.class, "b", UserEntity::getUserId, ChatRecordsEntity::getReceiverId)
-                            .eq("record_id", recordId));
-            return new ApiResponse<>(200, "查询成功", chatRecordsDTO);
+            ChatRecordsEntity chatRecord = chatRecordsDao.selectById(recordId);
+            return new ApiResponse<>(200, "查询成功", chatRecord);
         } catch (Exception e) {
             e.printStackTrace();
             return new ApiResponse<>(300, "服务器异常");

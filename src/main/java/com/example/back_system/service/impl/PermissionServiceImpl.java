@@ -1,14 +1,17 @@
 package com.example.back_system.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.back_system.config.SnowflakeIdGenerator;
 import com.example.back_system.dao.PermissionDao;
+import com.example.back_system.dao.RolePermissionDao;
 import com.example.back_system.entity.PermissionEntity;
+import com.example.back_system.entity.RolePermissionEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.PermissionService;
-import org.modelmapper.ModelMapper;
+import com.example.back_system.utils.UserInformationUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
@@ -21,13 +24,13 @@ import java.util.List;
 public class PermissionServiceImpl extends ServiceImpl<PermissionDao, PermissionEntity> implements PermissionService {
 
     @Resource
-    private ModelMapper modelMapper;
-
-    @Resource
     private PermissionDao permissionDao;
 
     @Resource
     private SnowflakeIdGenerator snowflakeIdGenerator;
+
+    @Resource
+    private RolePermissionDao rolePermissionDao;
 
     @Override
     public ApiResponse<?> getPage(Integer pageNum, Integer pageSize, PermissionEntity permission) {
@@ -74,6 +77,7 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionDao, Permission
         // 生成ID
         permission.setPermissionId(snowflakeIdGenerator.generateId());
         try {
+            permission.setCreateBy(UserInformationUtil.userInformation().getUser().getUserId());
             permissionDao.insert(permission);
             return new ApiResponse<>(200, "添加成功");
         } catch (Exception e) {
@@ -85,6 +89,7 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionDao, Permission
     @Override
     public ApiResponse<?> updateOne(PermissionEntity permission) {
         try {
+            permission.setUpdateBy(UserInformationUtil.userInformation().getUser().getUserId());
             permissionDao.updateById(permission);
             return new ApiResponse<>(200, "修改成功");
         } catch (Exception e) {
@@ -97,6 +102,7 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionDao, Permission
     public ApiResponse<?> deleteLogical(String delTime, List<String> ids) {
         PermissionEntity permission = new PermissionEntity();
         permission.setDelFlag("1");
+        permission.setUpdateBy(UserInformationUtil.userInformation().getUser().getUserId());
         permission.setUpdateTime(LocalDateTime.parse(delTime));
         for (String id : ids) {
             permission.setPermissionId(id);
@@ -114,6 +120,7 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionDao, Permission
     public ApiResponse<?> restore(List<String> ids, String updateTime) {
         PermissionEntity permission = new PermissionEntity();
         permission.setDelFlag("0");
+        permission.setUpdateBy(UserInformationUtil.userInformation().getUser().getUserId());
         permission.setUpdateTime(LocalDateTime.parse(updateTime));
         for (String id : ids) {
             permission.setPermissionId(id);
@@ -132,6 +139,8 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionDao, Permission
         for (String id : ids) {
             try {
                 permissionDao.deleteById(id);
+                rolePermissionDao.delete(new LambdaQueryWrapper<RolePermissionEntity>()
+                        .eq(RolePermissionEntity::getPermissionId,id));
             } catch (Exception e) {
                 e.printStackTrace();
                 return new ApiResponse<>(300, "服务器异常，删除未全部完成");
@@ -144,6 +153,7 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionDao, Permission
     public ApiResponse<?> lockOrNot(List<String> ids, String status,String updateTime) {
         PermissionEntity permission = new PermissionEntity();
         permission.setStatus(status);
+        permission.setUpdateBy(UserInformationUtil.userInformation().getUser().getUserId());
         permission.setUpdateTime(LocalDateTime.parse(updateTime));
         for (String id : ids) {
             permission.setPermissionId(id);

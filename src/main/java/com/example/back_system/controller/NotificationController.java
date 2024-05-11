@@ -70,6 +70,16 @@ public class NotificationController {
     }
 
     /**
+     * 通知数据标为已读
+     * @param ids 需要标为已读的通知ID
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/read")
+    public ApiResponse<?> read(@RequestBody List<String> ids) {
+        return notificationService.read(ids);
+    }
+
+    /**
      * 逻辑删除通知数据
      * @param ids 需要删除的通知ID
      * @return ApiResponse<?>
@@ -98,5 +108,23 @@ public class NotificationController {
     public ApiResponse<?> deleteCompletely(@RequestBody List<String> ids) {
         return notificationService.deleteCompletely(ids);
     }
+
+    /**
+     * 查询当前用户通知
+     * @return ApiResponse<?>
+     */
+    @GetMapping("/currentUserNotification")
+    public ApiResponse<?> currentUserNotification() {
+        return notificationService.currentUserNotification();
+    }
+
+//    /**
+//     * 查询当前用户通知未读数量
+//     * @return ApiResponse<?>
+//     */
+//    @GetMapping("/unreadNumber")
+//    public ApiResponse<?> unreadNumber() {
+//        return notificationService.unreadNumber();
+//    }
 
 }

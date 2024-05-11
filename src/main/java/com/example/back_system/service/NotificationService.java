@@ -3,8 +3,6 @@ package com.example.back_system.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.example.back_system.entity.NotificationEntity;
 import com.example.back_system.pojo.ApiResponse;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 
 import java.io.Serializable;
 import java.util.List;
@@ -49,6 +47,13 @@ public interface NotificationService extends IService<NotificationEntity> {
     ApiResponse<?> updateOne(NotificationEntity notification);
 
     /**
+     * 通知数据标为已读
+     * @param ids 需要标为已读的通知ID
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> read(List<String> ids);
+
+    /**
      * 逻辑删除聊天数据
      * @param ids 需要删除的聊天ID
      * @return ApiResponse<?>
@@ -60,7 +65,6 @@ public interface NotificationService extends IService<NotificationEntity> {
      * @param ids 需要还原的通知ID
      * @return ApiResponse<?>
      */
-    @PutMapping("/restore")
     ApiResponse<?> restore(List<String> ids);
 
     /**
@@ -69,5 +73,17 @@ public interface NotificationService extends IService<NotificationEntity> {
      * @return ApiResponse<?>
      */
     ApiResponse<?> deleteCompletely(List<String> ids);
+
+    /**
+     * 查询当前用户通知
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> currentUserNotification();
+
+    /**
+     * 查询当前用户通知未读数量
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> unreadNumber();
 
 }

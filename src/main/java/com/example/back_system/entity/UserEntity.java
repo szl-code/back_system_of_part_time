@@ -53,4 +53,7 @@ public class UserEntity implements Serializable {
     @TableField(value = "del_flag")
     private String delFlag; // 逻辑删除状态（0未删除 1已删除），默认为0
 
+    @TableField(value = "position_interest")
+    private String positionInterest; // 求职意向
+
 }

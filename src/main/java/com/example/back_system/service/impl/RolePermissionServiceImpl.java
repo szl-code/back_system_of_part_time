@@ -1,5 +1,6 @@
 package com.example.back_system.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -30,7 +31,7 @@ public class RolePermissionServiceImpl extends ServiceImpl<RolePermissionDao, Ro
         }
         Page<RolePermissionEntity> page = new Page<>(pageNum, pageSize);
         try {
-            Page<RolePermissionEntity> rolePermissionPage = rolePermissionDao.selectPage(page,new QueryWrapper<>(rolePermission));
+            Page<RolePermissionEntity> rolePermissionPage = rolePermissionDao.selectPage(page, new QueryWrapper<>(rolePermission));
             return new ApiResponse<>(200, "查询成功", rolePermissionPage);
         } catch (Exception e) {
             e.printStackTrace();
@@ -59,17 +60,6 @@ public class RolePermissionServiceImpl extends ServiceImpl<RolePermissionDao, Ro
             return new ApiResponse<>(300, "服务器异常");
         }
     }
-
-//    @Override
-//    public ApiResponse<?> updateOne(RolePermissionEntity rolePermission) {
-//        try {
-//            rolePermissionDao.update(rolePermission);
-//            return new ApiResponse<>(200, "修改成功");
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//            return new ApiResponse<>(300, "服务器异常");
-//        }
-//    }
 
     @Override
     public ApiResponse<?> deleteByRoleId(List<String> roleIdList) {
@@ -102,15 +92,35 @@ public class RolePermissionServiceImpl extends ServiceImpl<RolePermissionDao, Ro
         for (RolePermissionEntity rolePermission : ids) {
             try {
                 rolePermissionDao.delete(new QueryWrapper<RolePermissionEntity>()
-                                .and(
-                                        sql -> sql.eq("permission_id", rolePermission.getPermissionId())
+                        .and(
+                                sql -> sql.eq("permission_id", rolePermission.getPermissionId())
                                         .eq("role_id", rolePermission.getRoleId())
-                                ));
+                        ));
             } catch (Exception e) {
                 e.printStackTrace();
                 return new ApiResponse<>(300, "服务器异常");
             }
         }
         return new ApiResponse<>(200, "删除成功");
+    }
+
+    @Override
+    public ApiResponse<?> updateByRoleId(String roleId, List<String> permissionList) {
+        try {
+            // 移除角色权限
+            rolePermissionDao.delete(new LambdaQueryWrapper<RolePermissionEntity>()
+                    .eq(RolePermissionEntity::getRoleId, roleId));
+            // 添加角色权限
+            RolePermissionEntity rolePermission = new RolePermissionEntity();
+            rolePermission.setRoleId(roleId);
+            for (String permissionId : permissionList) {
+                rolePermission.setPermissionId(permissionId);
+                rolePermissionDao.insert(rolePermission);
+            }
+            return new ApiResponse<>(200, "操作成功");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "服务器异常");
+        }
     }
 }

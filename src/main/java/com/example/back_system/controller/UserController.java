@@ -3,6 +3,7 @@ package com.example.back_system.controller;
 import com.example.back_system.entity.UserEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.UserService;
+import com.example.back_system.utils.UserInformationUtil;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -54,16 +55,29 @@ public class UserController {
     }
 
     /**
-     * 添加用户数据
+     * 添加未认证用户
      *
      * @param userJson 用户数据
      * @param file     用户头像文件
      * @return ApiResponse<?>
      */
-    @PostMapping("/add")
-    public ApiResponse<?> add(@RequestParam("user") String userJson,
+    @PostMapping("/unverifiedUserAdd")
+    public ApiResponse<?> unverifiedUserAdd(@RequestParam("user") String userJson,
                               @RequestParam("file") MultipartFile file) {
-        return userService.addOne(userJson, file);
+        return userService.unverifiedUserAdd(userJson, file);
+    }
+
+    /**
+     * 添加审核员用户
+     *
+     * @param userJson 用户数据
+     * @param file     用户头像文件
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/auditorUserAdd")
+    public ApiResponse<?> auditorUserAdd(@RequestParam("user") String userJson,
+                                            @RequestParam("file") MultipartFile file) {
+        return userService.auditorUserAdd(userJson, file);
     }
 
     /**
@@ -103,7 +117,7 @@ public class UserController {
     }
 
     /**
-     * 启用、停用用户数据
+     * 启用、停用用户数据（针对无认证信息或已认证的用户）
      *
      * @param ids    需要启用、停用的用户ID
      * @param status 启用或停用的状态
@@ -136,19 +150,34 @@ public class UserController {
      */
     @GetMapping("/userInformation")
     public ApiResponse<?> getCurrenUser() {
-        return userService.getOneById("163957794611200");
+        String userId = UserInformationUtil.userInformation().getUser().getUserId();
+        return userService.getOneById(userId);
     }
 
     /**
-     * 根据id修改用户头像
+     * 修改当前登录的用户的头像
      *
      * @param multipartFile 头像文件
-     * @param userId 用户id
+     * @param updateTime 修改时间
      * @return ApiResponse<?>
      */
     @PutMapping("/updateImage")
     public ApiResponse<?> updateImage(@RequestParam("file") MultipartFile multipartFile,
-                                      @RequestParam("userId") String userId) {
-        return userService.updateImage(multipartFile, userId);
+                                      @RequestParam String updateTime) {
+        return userService.updateImage(multipartFile,updateTime);
+    }
+
+    /**
+     * 修改当前登录的用户密码
+     * @param password 原密码
+     * @param newPassword 新密码
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/updatePassword")
+    public ApiResponse<?> updatePassword(@RequestParam String password,
+                                         @RequestParam  String newPassword,
+                                         @RequestParam String updateTime) {
+        return userService.updatePassword(password, newPassword, updateTime);
     }
 }

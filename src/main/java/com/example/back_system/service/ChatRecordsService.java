@@ -3,7 +3,6 @@ package com.example.back_system.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.example.back_system.entity.ChatRecordsEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.pojo.ChatRecordsDTO;
 
 import java.io.Serializable;
 import java.util.List;
@@ -12,17 +11,19 @@ public interface ChatRecordsService extends IService<ChatRecordsEntity> {
 
     /**
      * 分页条件查询聊天数据
-     * @param chatRecordsDTO 聊天数据查询条件
+     * @param pageNum  当前页数
+     * @param pageSize 每页条数
+     * @param chatRecords 聊天数据查询条件
      * @return ApiResponse<?>
      */
-    ApiResponse<?> getPage(ChatRecordsDTO chatRecordsDTO);
+    ApiResponse<?> getPage(Integer pageNum, Integer pageSize, ChatRecordsEntity chatRecords);
 
     /**
      * 条件查询聊天数据
-     * @param chatRecordsDTO 聊天数据查询条件
+     * @param chatRecords 聊天数据查询条件
      * @return ApiResponse<?>
      */
-    ApiResponse<?> getCondition(ChatRecordsDTO chatRecordsDTO);
+    ApiResponse<?> getCondition(ChatRecordsEntity chatRecords);
 
     /**
      * 按主键查询聊天数据

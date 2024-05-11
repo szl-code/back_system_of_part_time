@@ -1,17 +1,17 @@
 package com.example.back_system.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.back_system.config.SnowflakeIdGenerator;
 import com.example.back_system.dao.CommentDao;
 import com.example.back_system.entity.CommentEntity;
-import com.example.back_system.entity.UserEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.pojo.CommentDTO;
 import com.example.back_system.service.CommentService;
-import com.github.yulichang.wrapper.MPJLambdaWrapper;
+import com.example.back_system.utils.UserInformationUtil;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
 
 import javax.annotation.Resource;
 import java.io.Serializable;
@@ -31,20 +31,17 @@ public class CommentServiceImpl extends ServiceImpl<CommentDao, CommentEntity> i
     private SnowflakeIdGenerator snowflakeIdGenerator;
 
     @Override
-    public ApiResponse<?> getPage(CommentDTO commentDTO) {
-        CommentEntity map = modelMapper.map(commentDTO, CommentEntity.class);
-        Page<CommentDTO> page = new Page<>(commentDTO.getPageNum(), commentDTO.getPageSize());
+    public ApiResponse<?> getPage(Integer pageNum, Integer pageSize, CommentEntity comment) {
+        if (ObjectUtils.isEmpty(pageNum)) {
+            pageNum = 1;
+        }
+        if (ObjectUtils.isEmpty(pageSize)) {
+            pageSize = 10;
+        }
+        Page<CommentEntity> page = new Page<>(pageNum, pageSize);
         try {
-            Page<CommentDTO> commentDTOPage = commentDao.selectJoinPage(page, CommentDTO.class,
-                    new MPJLambdaWrapper<>(map)
-                            .selectAll(CommentEntity.class)
-                            .selectAs("user1", UserEntity::getNickname, CommentDTO::getStudentNickname)
-                            .selectAs("user1", UserEntity::getAvatar, CommentDTO::getStudentAvatar)
-                            .selectAs("user2", UserEntity::getNickname, CommentDTO::getEmployerNickname)
-                            .selectAs("user2", UserEntity::getAvatar, CommentDTO::getEmployerAvatar)
-                            .leftJoin(UserEntity.class, "user1", UserEntity::getUserId, CommentEntity::getStudentId)
-                            .leftJoin(UserEntity.class, "user2", UserEntity::getUserId, CommentEntity::getEmployerId));
-            return new ApiResponse<>(200, "查询成功", commentDTOPage);
+            Page<CommentEntity> commentPage = commentDao.selectPage(page, new QueryWrapper<>(comment));
+            return new ApiResponse<>(200, "查询成功", commentPage);
         } catch (Exception e) {
             e.printStackTrace();
             return new ApiResponse<>(300, "服务器异常");
@@ -52,19 +49,10 @@ public class CommentServiceImpl extends ServiceImpl<CommentDao, CommentEntity> i
     }
 
     @Override
-    public ApiResponse<?> getCondition(CommentDTO commentDTO) {
-        CommentEntity map = modelMapper.map(commentDTO, CommentEntity.class);
+    public ApiResponse<?> getCondition(CommentEntity comment) {
         try {
-            List<CommentDTO> commentDTOList = commentDao.selectJoinList(CommentDTO.class,
-                    new MPJLambdaWrapper<>(map)
-                            .selectAll(CommentEntity.class)
-                            .selectAs("a", UserEntity::getNickname, CommentDTO::getStudentNickname)
-                            .selectAs("a", UserEntity::getAvatar, CommentDTO::getStudentAvatar)
-                            .selectAs("b", UserEntity::getNickname, CommentDTO::getEmployerNickname)
-                            .selectAs("b", UserEntity::getAvatar, CommentDTO::getEmployerAvatar)
-                            .leftJoin(UserEntity.class, "a", UserEntity::getUserId, CommentEntity::getStudentId)
-                            .leftJoin(UserEntity.class, "b", UserEntity::getUserId, CommentEntity::getEmployerId));
-            return new ApiResponse<>(200, "查询成功", commentDTOList);
+            List<CommentEntity> commentList = commentDao.selectList(new QueryWrapper<>(comment));
+            return new ApiResponse<>(200, "查询成功", commentList);
         } catch (Exception e) {
             e.printStackTrace();
             return new ApiResponse<>(300, "服务器异常");
@@ -74,17 +62,8 @@ public class CommentServiceImpl extends ServiceImpl<CommentDao, CommentEntity> i
     @Override
     public ApiResponse<?> getOneById(Serializable commentId) {
         try {
-            CommentDTO commentDTO = commentDao.selectJoinOne(CommentDTO.class,
-                    new MPJLambdaWrapper<CommentEntity>()
-                            .selectAll(CommentEntity.class)
-                            .selectAs("a", UserEntity::getNickname, CommentDTO::getStudentNickname)
-                            .selectAs("a", UserEntity::getAvatar, CommentDTO::getStudentAvatar)
-                            .selectAs("b", UserEntity::getNickname, CommentDTO::getEmployerNickname)
-                            .selectAs("b", UserEntity::getAvatar, CommentDTO::getEmployerAvatar)
-                            .leftJoin(UserEntity.class, "a", UserEntity::getUserId, CommentEntity::getStudentId)
-                            .leftJoin(UserEntity.class, "b", UserEntity::getUserId, CommentEntity::getEmployerId)
-                            .eq("comment_id", commentId));
-            return new ApiResponse<>(200, "查询成功", commentDTO);
+            CommentEntity comment = commentDao.selectById(commentId);
+            return new ApiResponse<>(200, "查询成功", comment);
         } catch (Exception e) {
             e.printStackTrace();
             return new ApiResponse<>(300, "服务器异常");
@@ -96,6 +75,8 @@ public class CommentServiceImpl extends ServiceImpl<CommentDao, CommentEntity> i
         // 生成ID
         comment.setCommentId(snowflakeIdGenerator.generateId());
         try {
+            String userId = UserInformationUtil.userInformation().getUser().getUserId();
+            comment.setCreateBy(userId);
             commentDao.insert(comment);
             return new ApiResponse<>(200, "添加成功");
         } catch (Exception e) {
@@ -107,6 +88,8 @@ public class CommentServiceImpl extends ServiceImpl<CommentDao, CommentEntity> i
     @Override
     public ApiResponse<?> updateOne(CommentEntity comment) {
         try {
+            String userId = UserInformationUtil.userInformation().getUser().getUserId();
+            comment.setUpdateBy(userId);
             commentDao.updateById(comment);
             return new ApiResponse<>(200, "修改成功");
         } catch (Exception e) {
@@ -120,6 +103,8 @@ public class CommentServiceImpl extends ServiceImpl<CommentDao, CommentEntity> i
         CommentEntity commentEntity = new CommentEntity();
         commentEntity.setDelFlag("1");
         commentEntity.setUpdateTime(LocalDateTime.parse(delTime));
+        String userId = UserInformationUtil.userInformation().getUser().getUserId();
+        commentEntity.setUpdateBy(userId);
         for (String id : ids) {
             commentEntity.setCommentId(id);
             try {
@@ -137,6 +122,8 @@ public class CommentServiceImpl extends ServiceImpl<CommentDao, CommentEntity> i
         CommentEntity commentEntity = new CommentEntity();
         commentEntity.setDelFlag("0");
         commentEntity.setUpdateTime(LocalDateTime.parse(updateTime));
+        String userId = UserInformationUtil.userInformation().getUser().getUserId();
+        commentEntity.setUpdateBy(userId);
         for (String id : ids) {
             commentEntity.setCommentId(id);
             try {

@@ -1,11 +1,13 @@
 package com.example.back_system.controller;
 
+import com.example.back_system.entity.RoleEntity;
 import com.example.back_system.entity.RolePermissionEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.RolePermissionService;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.io.Serializable;
 import java.util.List;
 
 @RestController
@@ -17,8 +19,9 @@ public class RolePermissionController {
 
     /**
      * 分页条件查询角色权限数据
-     * @param pageNum 当前页数
-     * @param pageSize 每页条数
+     *
+     * @param pageNum        当前页数
+     * @param pageSize       每页条数
      * @param rolePermission 角色权限数据查询条件
      * @return ApiResponse<?>
      */
@@ -30,6 +33,7 @@ public class RolePermissionController {
 
     /**
      * 条件查询角色权限数据
+     *
      * @param rolePermission 角色权限数据查询条件
      * @return ApiResponse<?>
      */
@@ -40,6 +44,7 @@ public class RolePermissionController {
 
     /**
      * 添加角色权限数据
+     *
      * @param rolePermission 角色权限数据
      * @return ApiResponse<?>
      */
@@ -60,6 +65,7 @@ public class RolePermissionController {
 
     /**
      * 根据角色ID彻底删除角色权限数据
+     *
      * @param roleIdList 需要删除的角色ID
      * @return ApiResponse<?>
      */
@@ -70,6 +76,7 @@ public class RolePermissionController {
 
     /**
      * 根据权限ID彻底删除角色权限数据
+     *
      * @param permissionIdList 需要删除的权限ID
      * @return ApiResponse<?>
      */
@@ -80,12 +87,26 @@ public class RolePermissionController {
 
     /**
      * 根据角色ID和权限ID彻底删除角色权限数据
+     *
      * @param ids 需要删除的角色ID和权限ID组合
      * @return ApiResponse<?>
      */
     @DeleteMapping("/deleteById")
     public ApiResponse<?> deleteById(@RequestBody List<RolePermissionEntity> ids) {
         return rolePermissionService.deleteByIds(ids);
+    }
+
+    /**
+     * 根据角色ID和操作标志修改角色权限数据
+     *
+     * @param roleId 角色ID
+     * @param permissionList 权限列表
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/updateByRoleId")
+    public ApiResponse<?> updateByRoleId(@RequestParam String roleId,
+                                         @RequestBody List<String> permissionList) {
+        return rolePermissionService.updateByRoleId(roleId,permissionList);
     }
 
 }

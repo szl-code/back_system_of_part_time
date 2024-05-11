@@ -1,8 +1,8 @@
 package com.example.back_system.controller;
 
 import com.example.back_system.entity.CommentEntity;
+import com.example.back_system.entity.UserEntity;
 import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.pojo.CommentDTO;
 import com.example.back_system.service.CommentService;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,22 +19,25 @@ public class CommentController {
 
     /**
      * 分页条件查询评价数据
-     * @param commentDTO 评价数据查询条件
+     * @param pageNum  当前页数
+     * @param pageSize 每页条数
+     * @param comment 评价数据查询条件
      * @return ApiResponse<?>
      */
     @PostMapping("/pageCondition")
-    public ApiResponse<?> pageCondition(@RequestBody CommentDTO commentDTO) {
-        return commentService.getPage(commentDTO);
+    public ApiResponse<?> pageCondition(@RequestParam Integer pageNum, @RequestParam Integer pageSize,
+                                        @RequestBody CommentEntity comment) {
+        return commentService.getPage(pageNum, pageSize, comment);
     }
 
     /**
      * 条件查询评价数据
-     * @param commentDTO 评价数据查询条件
+     * @param comment 评价数据查询条件
      * @return ApiResponse<?>
      */
     @PostMapping("/condition")
-    public ApiResponse<?> condition(@RequestBody CommentDTO commentDTO) {
-        return commentService.getCondition(commentDTO);
+    public ApiResponse<?> condition(@RequestBody CommentEntity comment) {
+        return commentService.getCondition(comment);
     }
 
     /**

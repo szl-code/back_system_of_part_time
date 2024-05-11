@@ -3,14 +3,11 @@ package com.example.back_system.utils;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.annotation.Resource;
 import java.io.File;
 import java.util.UUID;
 
 @Component
 public class ImageUtil {
-    @Resource
-    private RedisCache redisCache;
 
     /**
      * 单张图片保存处理程序
@@ -86,36 +83,5 @@ public class ImageUtil {
         str1.deleteCharAt(str1.length() - 1);
         return str1.toString();
     }
-
-//    /**
-//     * 将c转为存储地址
-//     * @param str
-//     * @return
-//     */
-//    public String imageConversionPath(String str, String fileName) {
-//        String[] fruits = str.split(",");
-//        StringBuilder str1 = new StringBuilder();
-//        for (String fruit : fruits) {
-//            String str2 = fruit.replace("C:\\Users\\漂流派\\Desktop\\test\\" + fileName + "/", "") + ",";
-//            str1.append(str2);
-//        }
-//        str1.deleteCharAt(str1.length() - 1);
-//        return str1.toString();
-//    }
-
-//    /**
-//     * 删除服务器中的图片
-//     * @param str 图片名
-//     * @return
-//     */
-//    public String imageDelete(String str, String fileName) {
-//        String[] fruits = str.split(",");
-//        StringBuilder str1 = new StringBuilder();
-//        for (String fruit : fruits) {
-//            str1.append("C:\\Users\\漂流派\\Desktop\\test\\").append(fileName).append("/").append(fruit).append(",");
-//        }
-//        str1.deleteCharAt(str1.length() - 1);
-//        return str1.toString();
-//    }
 
 }
