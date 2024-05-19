@@ -1,9 +1,9 @@
 package com.example.back_system.controller;
 
 import com.example.back_system.entity.PositionResumeEntity;
-import com.example.back_system.entity.ResumeFavoritesEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.PositionResumeService;
+import com.example.back_system.utils.UserInformationUtil;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -43,16 +43,6 @@ public class PositionResumeController {
     }
 
     /**
-     * 逻辑删除兼职投递数据
-     * @param ids 需要删除的兼职投递ID
-     * @return ApiResponse<?>
-     */
-    @DeleteMapping("/deleteLogicalById")
-    public ApiResponse<?> deleteLogicalById(@RequestBody List<String> ids) {
-        return positionResumeService.deleteLogical(ids);
-    }
-
-    /**
      * 彻底删除兼职投递数据
      *
      * @param ids 需要删除的兼职投递ID
@@ -64,13 +54,47 @@ public class PositionResumeController {
     }
 
     /**
-     * 还原兼职投递数据
-     * @param ids 需要还原的兼职投递ID
+     * 查询当前用户投递数据
+     * @param positionResume 查询条件
+     *
      * @return ApiResponse<?>
      */
-    @PutMapping("/restoreById")
-    public ApiResponse<?> restoreById(@RequestBody List<String> ids) {
-        return positionResumeService.restore(ids);
+    @PostMapping("/currentUserPositionSendCondition")
+    public ApiResponse<?> currentUserPositionSendCondition(@RequestBody PositionResumeEntity positionResume){
+        return positionResumeService.getCurrentUserPositionSendCondition(positionResume);
     }
 
+
+    /**
+     * 学生用户投递简历到兼职
+     * @param positionResume 投递数据
+     *
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/currentUserSendResumeToPosition")
+    public ApiResponse<?> currentUserSendResumeToPosition(@RequestBody PositionResumeEntity positionResume){
+        positionResume.setUserId(UserInformationUtil.userInformation().getUser().getUserId());
+        return positionResumeService.addOne(positionResume);
+    }
+
+    /**
+     * 条件查询兼职收到的简历
+     * @param positionResume 查询条件
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/getResumeCondition")
+    public ApiResponse<?> getResumeCondition(@RequestBody PositionResumeEntity positionResume){
+        return positionResumeService.getResumeCondition(positionResume);
+    }
+
+    /**
+     * 修改投递状态
+     * @param id 投递ID
+     * @param status 状态
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/updateById")
+    public ApiResponse<?> updateById(@RequestParam String id, @RequestParam String status){
+        return positionResumeService.updateById(id, status);
+    }
 }

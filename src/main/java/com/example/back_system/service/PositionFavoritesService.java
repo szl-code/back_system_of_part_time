@@ -3,7 +3,6 @@ package com.example.back_system.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.example.back_system.entity.PositionFavoritesEntity;
 import com.example.back_system.pojo.ApiResponse;
-import org.springframework.web.bind.annotation.*;
 
 import java.io.Serializable;
 import java.util.List;
@@ -29,13 +28,6 @@ public interface PositionFavoritesService extends IService<PositionFavoritesEnti
     ApiResponse<?> getOneById(Serializable positionFavoritesId);
 
     /**
-     * 逻辑删除兼职收藏数据
-     * @param ids 需要删除的兼职收藏ID
-     * @return ApiResponse<?>
-     */
-    ApiResponse<?> deleteLogical(List<String> ids);
-
-    /**
      * 彻底删除兼职收藏数据
      *
      * @param ids 需要删除的兼职收藏ID
@@ -44,17 +36,31 @@ public interface PositionFavoritesService extends IService<PositionFavoritesEnti
     ApiResponse<?> deleteCompletely(List<String> ids);
 
     /**
-     * 还原兼职收藏数据
-     * @param ids 需要还原的兼职收藏ID
-     * @return ApiResponse<?>
-     */
-    ApiResponse<?> restore(@RequestBody List<String> ids);
-
-    /**
      * 添加收藏的兼职数据
      * @param positionFavorites 收藏的兼职数据
      * @return ApiResponse<?>
      */
     ApiResponse<?> addOne(PositionFavoritesEntity positionFavorites);
+
+    /**
+     * 根据 positionId 删除兼职收藏数据
+     * @param positionId 兼职ID
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> deleteByPositionId(String positionId);
+
+    /**
+     * 条件查询兼职收藏数据
+     *
+     * @param positionFavorite 查询条件
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> getCondition(PositionFavoritesEntity positionFavorite);
+
+    /**
+     * 查询当前用户收藏的所有兼职（小程序端）
+     * @return ApiResponse<?> 返回封装的简单的兼职信息
+     */
+    ApiResponse<?> getAllPositionFavoriteBoxed();
 
 }

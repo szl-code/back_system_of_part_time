@@ -7,6 +7,7 @@ import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.EmployerFavoritesService;
 import com.example.back_system.service.PositionFavoritesService;
 import com.example.back_system.service.ResumeFavoritesService;
+import com.example.back_system.utils.UserInformationUtil;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -46,16 +47,6 @@ public class FavoriteController {
     }
 
     /**
-     * 逻辑删除雇主收藏数据
-     * @param ids 需要删除的雇主收藏ID
-     * @return ApiResponse<?>
-     */
-    @DeleteMapping("/deleteEmployerFavoriteLogicalById")
-    public ApiResponse<?> deleteEmployerFavoriteLogicalById(@RequestBody List<String> ids) {
-        return employerFavoritesService.deleteLogical(ids);
-    }
-
-    /**
      * 彻底删除雇主收藏数据
      *
      * @param ids 需要删除的雇主收藏ID
@@ -67,13 +58,47 @@ public class FavoriteController {
     }
 
     /**
-     * 还原雇主收藏数据
-     * @param ids 需要还原的雇主收藏ID
+     * 学生用户收藏雇主信息（小程序端）
+     * @param employerFavorite 添加的雇主信息收藏
      * @return ApiResponse<?>
      */
-    @PutMapping("/restoreEmployerFavoriteLogicalById")
-    public ApiResponse<?> restoreEmployerFavoriteLogicalById(@RequestBody List<String> ids) {
-        return employerFavoritesService.restore(ids);
+    @PostMapping("/collectEmployerInfoAdd")
+    public ApiResponse<?> collectEmployerInfoAdd(@RequestBody EmployerFavoritesEntity employerFavorite) {
+        employerFavorite.setUserId(UserInformationUtil.userInformation().getUser().getUserId());
+        return employerFavoritesService.addOne(employerFavorite);
+    }
+
+    /**
+     * 学生用户取消收藏雇主信息（小程序端）
+     * @param employerInfoId 需要取消收藏的雇主信息ID
+     * @return ApiResponse<?>
+     */
+    @DeleteMapping("/cancelCollectEmployerInfo")
+    public ApiResponse<?> cancelCollectEmployerInfo(@RequestParam String employerInfoId) {
+        return employerFavoritesService.deleteByEmployerInfoId(employerInfoId);
+    }
+
+    /**
+     * 根据 employerInfoId 查询当前用户收藏的雇主信息（小程序端）
+     * @param employerInfoId 雇主信息ID
+     * @return ApiResponse<?>
+     */
+    @GetMapping("/getCurrentUserEmployerInfoFavoriteByEmployerInfoId")
+    public ApiResponse<?> getEmployerInfoFavoriteByEmployerInfoId(@RequestParam String employerInfoId) {
+        String userId = UserInformationUtil.userInformation().getUser().getUserId();
+        EmployerFavoritesEntity employerFavorite = new EmployerFavoritesEntity();
+        employerFavorite.setEmployerInfoId(employerInfoId);
+        employerFavorite.setUserId(userId);
+        return employerFavoritesService.getCondition(employerFavorite);
+    }
+
+    /**
+     * 查询当前用户收藏的所有雇主信息（小程序端）
+     * @return ApiResponse<?> 返回封装的雇主信息
+     */
+    @GetMapping("/getCurrentUserAllEmployerFavorite")
+    public ApiResponse<?> getAllEmployerInfoFavorite() {
+        return employerFavoritesService.getAllEmployerInfoFavoriteBoxed();
     }
 
     /*-------------------------------------------------------------------------------------------------------------------*/
@@ -108,16 +133,6 @@ public class FavoriteController {
     }
 
     /**
-     * 逻辑删除兼职收藏数据
-     * @param ids 需要删除的兼职收藏ID
-     * @return ApiResponse<?>
-     */
-    @DeleteMapping("/deletePositionFavoriteLogicalById")
-    public ApiResponse<?> deletePositionFavoriteLogicalById(@RequestBody List<String> ids) {
-        return positionFavoritesService.deleteLogical(ids);
-    }
-
-    /**
      * 彻底删除兼职收藏数据
      *
      * @param ids 需要删除的兼职收藏ID
@@ -129,13 +144,47 @@ public class FavoriteController {
     }
 
     /**
-     * 还原兼职收藏数据
-     * @param ids 需要还原的兼职收藏ID
+     * 学生用户收藏兼职（小程序端）
+     * @param positionFavorite 添加的兼职收藏
      * @return ApiResponse<?>
      */
-    @PutMapping("/restorePositionFavoriteLogicalById")
-    public ApiResponse<?> restorePositionFavoriteLogicalById(@RequestBody List<String> ids) {
-        return positionFavoritesService.restore(ids);
+    @PostMapping("/collectPositionAdd")
+    public ApiResponse<?> collectPositionAdd(@RequestBody PositionFavoritesEntity positionFavorite) {
+        positionFavorite.setUserId(UserInformationUtil.userInformation().getUser().getUserId());
+        return positionFavoritesService.addOne(positionFavorite);
+    }
+
+    /**
+     * 学生用户取消收藏兼职（小程序端）
+     * @param positionId 需要取消收藏的兼职ID
+     * @return ApiResponse<?>
+     */
+    @DeleteMapping("/cancelCollectPosition")
+    public ApiResponse<?> cancelCollectPosition(@RequestParam String positionId) {
+        return positionFavoritesService.deleteByPositionId(positionId);
+    }
+
+    /**
+     * 根据 positionId 查询当前用户收藏的兼职（小程序端）
+     * @param positionId 兼职ID
+     * @return ApiResponse<?>
+     */
+    @GetMapping("/getCurrentUserPositionFavoriteByPositionId")
+    public ApiResponse<?> getPositionFavoriteCondition(@RequestParam String positionId) {
+        String userId = UserInformationUtil.userInformation().getUser().getUserId();
+        PositionFavoritesEntity positionFavorite = new PositionFavoritesEntity();
+        positionFavorite.setPositionId(positionId);
+        positionFavorite.setUserId(userId);
+        return positionFavoritesService.getCondition(positionFavorite);
+    }
+
+    /**
+     * 查询当前用户收藏的所有兼职（小程序端）
+     * @return ApiResponse<?> 返回封装的简单的兼职信息
+     */
+    @GetMapping("/getCurrentUserAllPositionFavorite")
+    public ApiResponse<?> getAllPositionFavorite() {
+        return positionFavoritesService.getAllPositionFavoriteBoxed();
     }
 
     /*-------------------------------------------------------------------------------------------------------------------*/
@@ -170,16 +219,6 @@ public class FavoriteController {
     }
 
     /**
-     * 逻辑删除简历收藏数据
-     * @param ids 需要删除的简历收藏ID
-     * @return ApiResponse<?>
-     */
-    @DeleteMapping("/deleteResumeFavoriteLogicalById")
-    public ApiResponse<?> deleteResumeFavoriteLogicalById(@RequestBody List<String> ids) {
-        return resumeFavoritesService.deleteLogical(ids);
-    }
-
-    /**
      * 彻底删除简历收藏数据
      *
      * @param ids 需要删除的简历收藏ID
@@ -191,22 +230,35 @@ public class FavoriteController {
     }
 
     /**
-     * 还原简历收藏数据
-     * @param ids 需要还原的简历收藏ID
+     * 查询当前用户收藏的所有简历（小程序端）
      * @return ApiResponse<?>
      */
-    @PutMapping("/restoreResumeFavoriteLogicalById")
-    public ApiResponse<?> restoreResumeFavoriteLogicalById(@RequestBody List<String> ids) {
-        return resumeFavoritesService.restore(ids);
+    @GetMapping("/getCurrentUserAllResumeFavorite")
+    public ApiResponse<?> getAllResumeFavorite() {
+        return resumeFavoritesService.getAllResumeFavorite();
     }
 
 
+    /**
+     * 雇主用户收藏简历（小程序端）
+     * @param resumeFavorite 添加的简历收藏
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/collectResumeAdd")
+    public ApiResponse<?> collectResumeAdd(@RequestBody ResumeFavoritesEntity resumeFavorite) {
+        resumeFavorite.setUserId(UserInformationUtil.userInformation().getUser().getUserId());
+        return resumeFavoritesService.addOne(resumeFavorite);
+    }
 
-
-
-
-
-
+    /**
+     * 雇主用户取消收藏简历（小程序端）
+     * @param resumeId 需要取消收藏的简历ID
+     * @return ApiResponse<?>
+     */
+    @DeleteMapping("/cancelCollectResume")
+    public ApiResponse<?> cancelCollectResume(@RequestParam String resumeId) {
+        return resumeFavoritesService.deleteByResumeId(resumeId);
+    }
 
 
 

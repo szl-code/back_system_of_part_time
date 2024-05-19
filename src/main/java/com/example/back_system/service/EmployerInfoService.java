@@ -3,6 +3,7 @@ package com.example.back_system.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.example.back_system.entity.EmployerInfoEntity;
 import com.example.back_system.pojo.ApiResponse;
+import com.example.back_system.pojo.EmployerFilterDTO;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.Serializable;
@@ -106,4 +107,24 @@ public interface EmployerInfoService extends IService<EmployerInfoEntity> {
      * @return ApiResponse<?>
      */
     ApiResponse<?> deleteCompletely(List<String> ids);
+
+    /**
+     * 当前登录用户提交雇主认证信息-无图片（小程序端使用）
+     * @param employerInfo 雇主数据
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> currentUserEmployerCertificationSubmit1(EmployerInfoEntity employerInfo);
+    /**
+     * 当前登录用户提交雇主认证信息-仅图片（小程序端使用）
+     * @param file 图片文件
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> currentUserEmployerCertificationSubmit2(MultipartFile file);
+
+    /**
+     * 分页筛选雇主信息数据（小程序端）
+     * @param filter 筛选条件
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> getPageConditionMini(EmployerFilterDTO filter);
 }

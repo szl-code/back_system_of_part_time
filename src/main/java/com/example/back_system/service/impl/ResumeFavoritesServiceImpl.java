@@ -7,8 +7,11 @@ import com.example.back_system.config.SnowflakeIdGenerator;
 import com.example.back_system.dao.ResumeFavoritesDao;
 import com.example.back_system.entity.*;
 import com.example.back_system.pojo.ApiResponse;
+import com.example.back_system.pojo.ResumeFavoriteDTO;
 import com.example.back_system.service.ResumeFavoritesService;
-import org.modelmapper.ModelMapper;
+import com.example.back_system.utils.ImageUtil;
+import com.example.back_system.utils.UserInformationUtil;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
@@ -18,9 +21,6 @@ import java.util.List;
 
 @Service("resumeFavoritesService")
 public class ResumeFavoritesServiceImpl extends ServiceImpl<ResumeFavoritesDao, ResumeFavoritesEntity> implements ResumeFavoritesService {
-
-    @Resource
-    private ModelMapper modelMapper;
 
     @Resource
     private ResumeFavoritesDao resumeFavoritesDao;
@@ -71,22 +71,6 @@ public class ResumeFavoritesServiceImpl extends ServiceImpl<ResumeFavoritesDao, 
     }
 
     @Override
-    public ApiResponse<?> deleteLogical(List<String> ids) {
-        ResumeFavoritesEntity resumeFavorites = new ResumeFavoritesEntity();
-        resumeFavorites.setDelFlag("1");
-        for (String id : ids) {
-            resumeFavorites.setResumeFavoritesId(id);
-            try {
-                resumeFavoritesDao.updateById(resumeFavorites);
-            } catch (Exception e) {
-                e.printStackTrace();
-                return new ApiResponse<>(300, "服务器异常，删除未全部完成");
-            }
-        }
-        return new ApiResponse<>(200, "逻辑删除成功");
-    }
-
-    @Override
     public ApiResponse<?> deleteCompletely(List<String> ids) {
         for (String id : ids) {
             try {
@@ -100,18 +84,37 @@ public class ResumeFavoritesServiceImpl extends ServiceImpl<ResumeFavoritesDao, 
     }
 
     @Override
-    public ApiResponse<?> restore(List<String> ids) {
-        ResumeFavoritesEntity resumeFavorite = new ResumeFavoritesEntity();
-        resumeFavorite.setDelFlag("0");
-        for (String id : ids) {
-            resumeFavorite.setResumeFavoritesId(id);
-            try {
-                resumeFavoritesDao.updateById(resumeFavorite);
-            } catch (Exception e) {
-                e.printStackTrace();
-                return new ApiResponse<>(300, "服务器异常，还原未全部完成");
+    public ApiResponse<?> getAllResumeFavorite() {
+        try {
+            String userId = UserInformationUtil.userInformation().getUser().getUserId();
+            List<ResumeFavoriteDTO> resumeFavoriteList = resumeFavoritesDao.selectJoinList(ResumeFavoriteDTO.class,
+                    new MPJLambdaWrapper<ResumeFavoritesEntity>()
+                            .selectAll(ResumeFavoritesEntity.class)
+                            .select("name", "sex", "photo", "school", "major")
+                            .leftJoin(ResumeEntity.class, ResumeEntity::getResumeId, ResumeFavoritesEntity::getResumeId)
+                            .eq(ResumeFavoritesEntity::getUserId, userId));
+            for (ResumeFavoriteDTO item : resumeFavoriteList) {
+                item.setPhoto(ImageUtil.imagePathAccessible(item.getPhoto(),"resume"));
             }
+            return new ApiResponse<>(200, "查询成功", resumeFavoriteList);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "查询失败");
         }
-        return new ApiResponse<>(200, "还原成功");
     }
+
+    @Override
+    public ApiResponse<?> deleteByResumeId(String resumeId) {
+        try {
+            String userId = UserInformationUtil.userInformation().getUser().getUserId();
+            resumeFavoritesDao.delete(new MPJLambdaWrapper<ResumeFavoritesEntity>()
+                    .eq(ResumeFavoritesEntity::getResumeId,resumeId)
+                    .eq(ResumeFavoritesEntity::getUserId,userId));
+            return new ApiResponse<>(200, "删除成功");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "删除失败");
+        }
+    }
+
 }

@@ -83,4 +83,10 @@ public interface PositionTypeService extends IService<PositionTypeEntity> {
      */
     ApiResponse<?> conditionFirst(PositionTypeEntity positionType);
 
+    /**
+     * 查询封装的一级和二级兼职分类数据（小程序端使用）
+     * @return ApiResponse<?> 封装好的分类数据
+     */
+    ApiResponse<?> getAllTypeBoxed();
+
 }

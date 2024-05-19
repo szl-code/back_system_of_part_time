@@ -1,9 +1,9 @@
 package com.example.back_system.controller;
 
 import com.example.back_system.entity.CommentEntity;
-import com.example.back_system.entity.UserEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.CommentService;
+import com.example.back_system.utils.UserInformationUtil;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -103,5 +103,15 @@ public class CommentController {
         return commentService.deleteCompletely(ids);
     }
 
+    /**
+     * 学生用户添加评价数据
+     * @param comment 评价数据
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/publishComment")
+    public ApiResponse<?> publishComment(@RequestBody CommentEntity comment) {
+        comment.setStudentUserId(UserInformationUtil.userInformation().getUser().getUserId());
+        return commentService.addOne(comment);
+    }
 
 }

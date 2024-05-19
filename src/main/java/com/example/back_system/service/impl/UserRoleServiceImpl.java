@@ -7,6 +7,7 @@ import com.example.back_system.dao.UserRoleDao;
 import com.example.back_system.entity.UserRoleEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.UserRoleService;
+import com.example.back_system.utils.UserInformationUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
@@ -29,7 +30,7 @@ public class UserRoleServiceImpl extends ServiceImpl<UserRoleDao, UserRoleEntity
         }
         Page<UserRoleEntity> page = new Page<>(pageNum, pageSize);
         try {
-            Page<UserRoleEntity> userRolePage = userRoleDao.selectPage(page,new QueryWrapper<>(userRole));
+            Page<UserRoleEntity> userRolePage = userRoleDao.selectPage(page, new QueryWrapper<>(userRole));
             return new ApiResponse<>(200, "查询成功", userRolePage);
         } catch (Exception e) {
             e.printStackTrace();
@@ -58,17 +59,6 @@ public class UserRoleServiceImpl extends ServiceImpl<UserRoleDao, UserRoleEntity
             return new ApiResponse<>(300, "服务器异常");
         }
     }
-
-//    @Override
-//    public ApiResponse<?> updateOne(UserRoleEntity userRole) {
-//        try {
-//            userRoleDao.update(userRole);
-//            return new ApiResponse<>(200, "修改成功");
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//            return new ApiResponse<>(300, "服务器异常");
-//        }
-//    }
 
     @Override
     public ApiResponse<?> deleteByUserId(List<String> userIdList) {
@@ -111,5 +101,17 @@ public class UserRoleServiceImpl extends ServiceImpl<UserRoleDao, UserRoleEntity
             }
         }
         return new ApiResponse<>(200, "删除成功");
+    }
+
+    @Override
+    public ApiResponse<?> getCurrentUserRole() {
+        try {
+            String userId = UserInformationUtil.userInformation().getUser().getUserId();
+            UserRoleEntity userRole = userRoleDao.selectById(userId);
+            return new ApiResponse<>(200, "查询成功", userRole.getRoleId());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "服务器异常");
+        }
     }
 }

@@ -6,11 +6,8 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.back_system.config.SnowflakeIdGenerator;
 import com.example.back_system.dao.ChatRecordsDao;
 import com.example.back_system.entity.ChatRecordsEntity;
-import com.example.back_system.entity.UserEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.ChatRecordsService;
-import com.github.yulichang.wrapper.MPJLambdaWrapper;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
@@ -20,9 +17,6 @@ import java.util.List;
 
 @Service("chatRecordsService")
 public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsDao, ChatRecordsEntity> implements ChatRecordsService {
-
-    @Resource
-    private ModelMapper modelMapper;
 
     @Resource
     private ChatRecordsDao chatRecordsDao;

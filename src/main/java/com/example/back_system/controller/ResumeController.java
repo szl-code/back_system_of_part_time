@@ -3,6 +3,7 @@ package com.example.back_system.controller;
 import com.example.back_system.entity.ResumeEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.ResumeService;
+import com.example.back_system.utils.UserInformationUtil;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -106,6 +107,33 @@ public class ResumeController {
     @DeleteMapping("/deleteCompletely")
     public ApiResponse<?> deleteCompletely(@RequestBody List<String> ids) {
         return resumeService.deleteCompletely(ids);
+    }
+
+
+    /**
+     * 查询当前用户的简历数据
+     * @return ApiResponse<?>
+     */
+    @GetMapping("/myResume")
+    public ApiResponse<?> getMyResume() {
+        String userId = UserInformationUtil.userInformation().getUser().getUserId();
+        ResumeEntity resume = new ResumeEntity();
+        resume.setUserId(userId);
+        resume.setDelFlag("0");
+        return resumeService.getCondition(resume);
+    }
+
+
+    /**
+     * 当前用户添加简历
+     * @param resumeJson 简历数据
+     * @param file 图片文件
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/addMyResume")
+    public ApiResponse<?> addMyResume(@RequestParam("json") String resumeJson,
+                                      @RequestParam("file") MultipartFile file) {
+        return resumeService.addMyResume(resumeJson, file);
     }
 
 }

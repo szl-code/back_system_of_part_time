@@ -101,6 +101,14 @@ public interface UserService extends IService<UserEntity> {
     ApiResponse<?> updateImage(MultipartFile multipartFile, String updateTime);
 
     /**
+     * 修改当前登录的用户信息
+     *
+     * @param user 用户信息
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> updateCurrentUserInfo(UserEntity user);
+
+    /**
      * 修改当前登录的用户密码
      * @param password 原密码
      * @param newPassword 新密码
@@ -108,5 +116,11 @@ public interface UserService extends IService<UserEntity> {
      * @return ApiResponse<?>
      */
     ApiResponse<?> updatePassword(String password, String newPassword, String updateTime);
+
+    /**
+     * 更新当前登录的用户在redis中的缓存信息
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> refresh();
 
 }

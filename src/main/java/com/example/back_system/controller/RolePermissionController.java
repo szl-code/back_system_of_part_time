@@ -1,13 +1,11 @@
 package com.example.back_system.controller;
 
-import com.example.back_system.entity.RoleEntity;
 import com.example.back_system.entity.RolePermissionEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.RolePermissionService;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.io.Serializable;
 import java.util.List;
 
 @RestController
@@ -52,16 +50,6 @@ public class RolePermissionController {
     public ApiResponse<?> add(@RequestBody RolePermissionEntity rolePermission) {
         return rolePermissionService.addOne(rolePermission);
     }
-
-//    /**
-//     * 修改角色权限数据
-//     * @param rolePermission 修改后的角色权限数据
-//     * @return ApiResponse<?>
-//     */
-//    @PutMapping("/update")
-//    public ApiResponse<?> update(@RequestBody RolePermissionEntity rolePermission) {
-//        return rolePermissionService.updateOne(rolePermission);
-//    }
 
     /**
      * 根据角色ID彻底删除角色权限数据
