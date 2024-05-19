@@ -136,7 +136,7 @@ public class StudentInfoServiceImpl extends ServiceImpl<StudentInfoDao, StudentI
             user.setUpdateTime(studentInfo.getCreateTime());
             user.setStatus("3");
             userDao.updateById(user);
-            return new ApiResponse<>(200, "添加成功");
+            return new ApiResponse<>(200, "添加成功",user.getStatus());
         } catch (Exception e) {
             e.printStackTrace();
             return new ApiResponse<>(300, "服务器异常");
@@ -198,6 +198,14 @@ public class StudentInfoServiceImpl extends ServiceImpl<StudentInfoDao, StudentI
             studentInfo.setUpdateTime(LocalDateTime.parse(updateTime));
             // 拒绝认证，将学生认证信息状态改为 2-认证失败
             studentInfoDao.updateById(studentInfo);
+            // 获取对应用户ID
+            String userId = studentInfoDao.selectById(studentInfoId).getUserId();
+            // 学生认证信息认证失败后，修改对应用户状态为 0-待认证
+            userDao.update(null, new UpdateWrapper<UserEntity>()
+                    .set("status", "0")
+                    .set("update_by", updateBy)
+                    .set("update_time", studentInfo.getUpdateTime())
+                    .eq("user_id", userId));
             return new ApiResponse<>(200, "修改成功");
         } catch (Exception e) {
             e.printStackTrace();

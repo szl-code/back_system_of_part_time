@@ -3,6 +3,7 @@ package com.example.back_system.controller;
 import com.example.back_system.entity.StudentInfoEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.StudentInfoService;
+import com.example.back_system.utils.UserInformationUtil;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -173,5 +174,33 @@ public class StudentInfoController {
     @DeleteMapping("/deleteCompletely")
     public ApiResponse<?> deleteCompletely(@RequestBody List<String> ids) {
         return studentInfoService.deleteCompletely(ids);
+    }
+
+
+
+
+
+
+    /**
+     * 当前登录用户提交学生认证信息（小程序未认证用户使用）
+     *
+     * @param studentInfo 学生数据
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/certificationSubmit")
+    public ApiResponse<?> studentCertificationSubmit(@RequestBody StudentInfoEntity studentInfo) {
+        String userId = UserInformationUtil.userInformation().getUser().getUserId();
+        studentInfo.setUserId(userId);
+        return studentInfoService.addOne(studentInfo);
+    }
+
+    /**
+     * 获取当前登录用户的学生认证信息（小程序端使用）
+     * @return ApiResponse<?>
+     */
+    @GetMapping("/myCertification")
+    public ApiResponse<?> getMyCertification() {
+        String userId = UserInformationUtil.userInformation().getUser().getUserId();
+        return studentInfoService.getOneByUserId(userId);
     }
 }

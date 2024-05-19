@@ -4,17 +4,22 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.example.back_system.dao.*;
 import com.example.back_system.entity.CommentEntity;
+import com.example.back_system.entity.PositionEntity;
 import com.example.back_system.entity.UserEntity;
 import com.example.back_system.service.CommentService;
+import com.example.back_system.utils.CosineSimilarityUtils;
+import com.example.back_system.utils.UserInformationUtil;
 import org.junit.jupiter.api.Test;
 import org.modelmapper.ModelMapper;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.util.ObjectUtils;
+import org.wltea.analyzer.core.IKSegmenter;
+import org.wltea.analyzer.core.Lexeme;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.io.IOException;
+import java.io.StringReader;
+import java.util.*;
 
 @SpringBootTest
 class BackSystemApplicationTests {
@@ -68,22 +73,23 @@ class BackSystemApplicationTests {
     private CommentService commentService;
 
     @Test
-    void test6() {
-        List<UserEntity> page = userDao.selectList(
-                new LambdaQueryWrapper<UserEntity>().eq(UserEntity::getDelFlag, "2"));
-        System.out.println("page = " + page);
-    }
-
-    @Test
-    void testMapChange() {
-//        Map<Object, Object> map = new HashMap<>();
-//        map.put("commentId","123");
-//        map.put("message","八戒");
-//        map.put("score","666");
-//        map.put("createTime","-999999999-01-01T00:00:00");
-//
-//        CommentDTO map1 = new ModelMapper().map(map, CommentDTO.class);
-//        System.out.println("map1 = " + map1);
+    void test7() throws IOException {
+        List<PositionEntity> positionEntities = positionDao.selectList(new LambdaQueryWrapper<PositionEntity>()
+                .eq(PositionEntity::getStatus, "1")
+                .eq(PositionEntity::getDelFlag, "0"));
+        String positionInterest = "java工程师";
+        HashMap<PositionEntity, Double> positionCosine = new HashMap<>();
+        for (PositionEntity position : positionEntities) {
+            Double cosine = CosineSimilarityUtils.getCosine(position.getPositionName() + position.getPositionDescription(), positionInterest);
+            positionCosine.put(position, cosine);
+        }
+        // 根据余弦相似度从大到小排序
+        List<Map.Entry<PositionEntity, Double>> list = new ArrayList<>(positionCosine.entrySet());
+        list.sort((o1, o2) -> o2.getValue().compareTo(o1.getValue()));
+        for (Map.Entry<PositionEntity, Double> item : list) {
+            System.out.println("key = " + item.getKey());
+            System.out.println("value = " + item.getValue());
+        }
     }
 
     @Test
@@ -119,132 +125,6 @@ class BackSystemApplicationTests {
 
     @Test
     void contextLoads() {
-
-//        增
-        commentService.save(new CommentEntity());
-
-//        删
-        commentService.remove(new QueryWrapper<>());
-        commentService.removeById("11");
-        commentService.removeByIds(new ArrayList<>());
-        commentService.removeByMap(new HashMap<>());
-
-//        改
-        commentService.update();
-        commentService.update(new QueryWrapper<>());
-        commentService.updateById(new CommentEntity());
-
-//        查
-        commentService.getById("111");
-        commentService.list();
-        commentService.list(new QueryWrapper<>());
-
-
-//        List<ChatRecordsEntity> entities = chatRecordsEntityDao.selectList(new QueryWrapper<>());
-//        for (ChatRecordsEntity entity : entities) {
-//            System.out.println("entity = " + entity);
-//        }
-//
-//        System.out.println("---------------------------------------------------------------------------------");
-//        LocalDateTime now = LocalDateTime.now();
-//        ChatRecordsEntity chatRecordsEntity = new ChatRecordsEntity();
-//        chatRecordsEntity.setCreateTime(now);
-//        chatRecordsEntity.setMessage("你叉叉！！！");
-//        chatRecordsEntity.setReceiverId("6789");
-//        chatRecordsEntity.setSenderId("1234");
-//        chatRecordsEntityDao.insert(chatRecordsEntity);
-//        List<ChatRecordsEntity> entities2 = chatRecordsEntityDao.selectList(new QueryWrapper<>());
-//        for (ChatRecordsEntity entity : entities2) {
-//            System.out.println("entity = " + entity);
-//        }
-//
-//        System.out.println("---------------------------------------------------------------------------------");
-//        chatRecordsEntityDao.delete(new QueryWrapper<ChatRecordsEntity>().eq("message","你叉叉！！！"));
-//        List<ChatRecordsEntity> entities3 = chatRecordsEntityDao.selectList(new QueryWrapper<>());
-//        for (ChatRecordsEntity entity : entities3) {
-//            System.out.println("entity = " + entity);
-//        }
-//
-//        System.out.println("---------------------------------------------------------------------------------");
-//        ChatRecordsEntity chatRecordsEntity2 = new ChatRecordsEntity();
-//        chatRecordsEntity2.setRecordId("1");
-//        chatRecordsEntity2.setMessage("叫你关机，你不关机！！！");
-//        chatRecordsEntityDao.updateById(chatRecordsEntity2);
-//        List<ChatRecordsEntity> entities4 = chatRecordsEntityDao.selectList(new QueryWrapper<>());
-//        for (ChatRecordsEntity entity : entities4) {
-//            System.out.println("entity = " + entity);
-//        }
-
-
-//        List<CommentEntity> entities = commentEntityDao.selectList(new QueryWrapper<>());
-//        for (CommentEntity entity : entities) {
-//            System.out.println("entity = " + entity);
-//        }
-
-//        List<EmployerInfoEntity> entities = employerInfoEntityDao.selectList(new QueryWrapper<>());
-//        for (EmployerInfoEntity entity : entities) {
-//            System.out.println("entity = " + entity);
-//        }
-
-//        List<NotificationEntity> entities = notificationEntityDao.selectList(new QueryWrapper<>());
-//        for (NotificationEntity entity : entities) {
-//            System.out.println("entity = " + entity);
-//        }
-
-//        List<PermissionEntity> entities = permissionEntityDao.selectList(new QueryWrapper<>());
-//        for (PermissionEntity entity : entities) {
-//            System.out.println("entity = " + entity);
-//        }
-
-//        List<PositionEntity> entities = positionEntityDao.selectList(new QueryWrapper<>());
-//        for (PositionEntity entity : entities) {
-//            System.out.println("entity = " + entity);
-//        }
-
-//        List<PositionFavoritesEntity> entities = positionFavoritesEntityDao.selectList(new QueryWrapper<>());
-//        for (PositionFavoritesEntity entity : entities) {
-//            System.out.println("entity = " + entity);
-//        }
-
-//        List<PositionTypeEntity> entities = positionTypeEntityDao.selectList(new QueryWrapper<>());
-//        for (PositionTypeEntity entity : entities) {
-//            System.out.println("entity = " + entity);
-//        }
-
-//        List<ResumeEntity> entities = resumeEntityDao.selectList(new QueryWrapper<>());
-//        for (ResumeEntity entity : entities) {
-//            System.out.println("entity = " + entity);
-//        }
-
-//        List<ResumeFavoritesEntityDao> entities = resumeFavoritesEntityDao.selectList(new QueryWrapper<>());
-//        for (ResumeFavoritesEntityDao entity : entities) {
-//            System.out.println("entity = " + entity);
-//        }
-
-//        List<RoleEntity> entities = roleEntityDao.selectList(new QueryWrapper<>());
-//        for (RoleEntity entity : entities) {
-//            System.out.println("entity = " + entity);
-//        }
-
-//        List<RolePermissionEntity> entities = rolePermissionEntityDao.selectList(new QueryWrapper<>());
-//        for (RolePermissionEntity entity : entities) {
-//            System.out.println("entity = " + entity);
-//        }
-
-//        List<StudentInfoEntity> entities = studentInfoEntityDao.selectList(new QueryWrapper<>());
-//        for (StudentInfoEntity entity : entities) {
-//            System.out.println("entity = " + entity);
-//        }
-
-//        List<UserEntity> entities = userEntityDao.selectList(new QueryWrapper<>());
-//        for (UserEntity entity : entities) {
-//            System.out.println("entity = " + entity);
-//        }
-
-//        List<UserRoleEntity> entities = userRoleEntityDao.selectList(new QueryWrapper<>());
-//        for (UserRoleEntity entity : entities) {
-//            System.out.println("entity = " + entity);
-//        }
 
     }
 

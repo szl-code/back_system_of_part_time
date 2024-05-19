@@ -1,21 +1,24 @@
 package com.example.back_system.service.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.back_system.config.SnowflakeIdGenerator;
+import com.example.back_system.dao.EmployerFavoritesDao;
 import com.example.back_system.dao.EmployerInfoDao;
 import com.example.back_system.dao.UserDao;
 import com.example.back_system.dao.UserRoleDao;
-import com.example.back_system.entity.EmployerInfoEntity;
-import com.example.back_system.entity.UserEntity;
-import com.example.back_system.entity.UserRoleEntity;
+import com.example.back_system.entity.*;
 import com.example.back_system.pojo.ApiResponse;
+import com.example.back_system.pojo.EmployerFilterDTO;
 import com.example.back_system.service.EmployerInfoService;
 import com.example.back_system.utils.ImageUtil;
 import com.example.back_system.utils.UserInformationUtil;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -148,7 +151,14 @@ public class EmployerInfoServiceImpl extends ServiceImpl<EmployerInfoDao, Employ
             // 生成ID
             employerInfo.setEmployerInfoId(snowflakeIdGenerator.generateId());
             employerInfoDao.insert(employerInfo);
-            return new ApiResponse<>(200, "添加成功");
+            // 插入成功后，将对应用户状态修改为 4-雇主认证中
+            UserEntity user = new UserEntity();
+            user.setUserId(employerInfo.getUserId());
+            user.setUpdateBy(employerInfo.getCreateBy());
+            user.setUpdateTime(employerInfo.getCreateTime());
+            user.setStatus("4");
+            userDao.updateById(user);
+            return new ApiResponse<>(200, "添加成功",user.getStatus());
         } catch (Exception e) {
             e.printStackTrace();
             return new ApiResponse<>(300, "服务器异常");
@@ -215,6 +225,14 @@ public class EmployerInfoServiceImpl extends ServiceImpl<EmployerInfoDao, Employ
             employerInfo.setStatus("2");
             // 拒绝认证，将雇主认证信息状态改为 2-认证失败
             employerInfoDao.updateById(employerInfo);
+            // 获取对应用户ID
+            String userId = employerInfoDao.selectById(employerInfoId).getUserId();
+            // 雇主认证信息认证失败后，修改对应用户状态为 0-待认证
+            userDao.update(null, new UpdateWrapper<UserEntity>()
+                    .set("status", "0")
+                    .set("update_by", updateBy)
+                    .set("update_time", employerInfo.getUpdateTime())
+                    .eq("user_id", userId));
             return new ApiResponse<>(200, "修改成功");
         } catch (Exception e) {
             e.printStackTrace();
@@ -263,12 +281,16 @@ public class EmployerInfoServiceImpl extends ServiceImpl<EmployerInfoDao, Employ
         return new ApiResponse<>(200, "还原成功");
     }
 
+    @Resource
+    private EmployerFavoritesDao employerFavoritesDao;
     @Override
     public ApiResponse<?> deleteCompletely(List<String> ids) {
         for (String id : ids) {
             try {
                 EmployerInfoEntity employerInfoEntity = employerInfoDao.selectById(id);
                 employerInfoDao.deleteById(id);
+                employerFavoritesDao.delete(new LambdaQueryWrapper<EmployerFavoritesEntity>()
+                        .eq(EmployerFavoritesEntity::getEmployerInfoId, id));
                 // 获取对应用户ID
                 String userId = employerInfoEntity.getUserId();
                 // 雇主认证信息删除成功后，修改对应用户状态为 0-待认证，用户类型为 0-未认证用户
@@ -289,5 +311,71 @@ public class EmployerInfoServiceImpl extends ServiceImpl<EmployerInfoDao, Employ
             }
         }
         return new ApiResponse<>(200, "彻底删除成功");
+    }
+
+
+    @Override
+    public ApiResponse<?> currentUserEmployerCertificationSubmit1(EmployerInfoEntity employerInfo) {
+        try {
+            employerInfo.setUserId(UserInformationUtil.userInformation().getUser().getUserId());
+            employerInfo.setCreateBy(employerInfo.getUserId());
+            employerInfo.setEmployerCertificates("");
+            // 生成ID
+            employerInfo.setEmployerInfoId(snowflakeIdGenerator.generateId());
+            employerInfoDao.insert(employerInfo);
+            // 插入成功后，将对应用户状态修改为 4-雇主认证中
+            UserEntity user = new UserEntity();
+            user.setUserId(employerInfo.getUserId());
+            user.setUpdateBy(employerInfo.getCreateBy());
+            user.setUpdateTime(employerInfo.getCreateTime());
+            user.setStatus("4");
+            userDao.updateById(user);
+            return new ApiResponse<>(200, "添加成功",user.getStatus());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "服务器异常");
+        }
+    }
+    @Override
+    public ApiResponse<?> currentUserEmployerCertificationSubmit2(MultipartFile file) {
+        try {
+            String userId = UserInformationUtil.userInformation().getUser().getUserId();
+            String path = ImageUtil.imageHandlerRandom(file, "employerInfo");
+            EmployerInfoEntity employerInfo = employerInfoDao.selectOne(new LambdaUpdateWrapper<EmployerInfoEntity>()
+                    .eq(EmployerInfoEntity::getUserId, userId));
+            String employerCertificates = employerInfo.getEmployerCertificates();
+            if("".equals(employerCertificates)) {
+                employerInfo.setEmployerCertificates(path);
+            } else {
+                employerInfo.setEmployerCertificates(employerCertificates+","+path);
+            }
+            employerInfoDao.updateById(employerInfo);
+            return new ApiResponse<>(200, "添加成功");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "服务器异常");
+        }
+    }
+
+
+
+
+    @Override
+    public ApiResponse<?> getPageConditionMini(EmployerFilterDTO filter) {
+        try {
+            Page<EmployerInfoEntity> page = new Page<>(filter.getPageNum(), filter.getPageSize());
+            Page<EmployerInfoEntity> positionPage = employerInfoDao.selectPage(page,
+                    new MPJLambdaWrapper<EmployerInfoEntity>()
+                            .selectAll(EmployerInfoEntity.class)
+                            .like(!ObjectUtils.isEmpty(filter.getContext()), EmployerInfoEntity::getName, filter.getContext())
+                            .like(!ObjectUtils.isEmpty(filter.getRegion()), EmployerInfoEntity::getAddress, filter.getRegion())
+                            .eq(!ObjectUtils.isEmpty(filter.getEmployerType()), EmployerInfoEntity::getEmployerType, filter.getEmployerType())
+                            .eq(EmployerInfoEntity::getStatus, "1")
+                            .eq(EmployerInfoEntity::getDelFlag, "0"));
+            return new ApiResponse<>(200, "查询成功", positionPage);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "服务器异常");
+        }
     }
 }

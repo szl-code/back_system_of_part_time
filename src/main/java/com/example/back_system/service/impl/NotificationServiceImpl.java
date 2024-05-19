@@ -2,14 +2,20 @@ package com.example.back_system.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.back_system.config.SnowflakeIdGenerator;
 import com.example.back_system.dao.NotificationDao;
+import com.example.back_system.dao.UserDao;
 import com.example.back_system.entity.NotificationEntity;
+import com.example.back_system.entity.UserEntity;
 import com.example.back_system.pojo.ApiResponse;
+import com.example.back_system.pojo.NotificationDTO;
 import com.example.back_system.service.NotificationService;
+import com.example.back_system.utils.ImageUtil;
 import com.example.back_system.utils.UserInformationUtil;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
@@ -66,13 +72,26 @@ public class NotificationServiceImpl extends ServiceImpl<NotificationDao, Notifi
         }
     }
 
+    @Resource
+    private UserDao userDao;
     @Override
     public ApiResponse<?> addOne(NotificationEntity notification) {
-        // 生成ID
-        notification.setNotificationId(snowflakeIdGenerator.generateId());
-        notification.setSenderId(UserInformationUtil.userInformation().getUser().getUserId());
         try {
-            notificationDao.insert(notification);
+            notification.setSenderId(UserInformationUtil.userInformation().getUser().getUserId());
+            if("all".equals(notification.getReceiverId())) {
+                List<Object> list = userDao.selectObjs(new LambdaQueryWrapper<UserEntity>()
+                        .select(UserEntity::getUserId));
+                for (Object item : list) {
+                    // 生成ID
+                    notification.setNotificationId(snowflakeIdGenerator.generateId());
+                    notification.setReceiverId(item.toString());
+                    notificationDao.insert(notification);
+                }
+            } else {
+                // 生成ID
+                notification.setNotificationId(snowflakeIdGenerator.generateId());
+                notificationDao.insert(notification);
+            }
             return new ApiResponse<>(200, "添加成功");
         } catch (Exception e) {
             e.printStackTrace();
@@ -175,7 +194,42 @@ public class NotificationServiceImpl extends ServiceImpl<NotificationDao, Notifi
             return new ApiResponse<>(200, "查询成功", num);
         } catch (Exception e) {
             e.printStackTrace();
-            return new ApiResponse<>(300, "服务器异常");
+            return new ApiResponse<>(300, "查询失败");
+        }
+    }
+
+    @Override
+    public ApiResponse<?> getNotificationBoxedById(String notificationId) {
+        try {
+            NotificationDTO notification = notificationDao.selectJoinOne(NotificationDTO.class,
+                    new MPJLambdaWrapper<NotificationEntity>()
+                            .selectAll(NotificationEntity.class)
+                            .selectAs(UserEntity::getNickname,NotificationDTO::getSenderNickname)
+                            .selectAs(UserEntity::getAvatar,NotificationDTO::getSenderAvatar)
+                            .leftJoin(UserEntity.class,UserEntity::getUserId, NotificationEntity::getSenderId)
+                            .eq(NotificationEntity::getNotificationId,notificationId)
+                            .eq(NotificationEntity::getReceiverId,UserInformationUtil.userInformation().getUser().getUserId()));
+            String senderAvatar = notification.getSenderAvatar();
+            notification.setSenderAvatar(ImageUtil.imagePathAccessible(senderAvatar, "user"));
+            return new ApiResponse<>(200, "查询成功", notification);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "查询失败");
+        }
+    }
+
+    @Override
+    public ApiResponse<?> markNotificationRead(String notificationId) {
+        try {
+            String userId = UserInformationUtil.userInformation().getUser().getUserId();
+            notificationDao.update(null,new LambdaUpdateWrapper<NotificationEntity>()
+                    .set(NotificationEntity::getIsRead,"1")
+                    .eq(NotificationEntity::getNotificationId,notificationId)
+                    .eq(NotificationEntity::getReceiverId,userId));
+            return new ApiResponse<>(200, "修改成功");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "修改失败");
         }
     }
 }

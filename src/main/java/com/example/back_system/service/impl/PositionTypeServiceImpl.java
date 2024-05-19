@@ -187,4 +187,29 @@ public class PositionTypeServiceImpl extends ServiceImpl<PositionTypeDao, Positi
             return new ApiResponse<>(300, "服务器异常");
         }
     }
+
+    @Override
+    public ApiResponse<?> getAllTypeBoxed() {
+        try {
+            // 查询一级分类
+            List<PositionTypeDTO> positionTypeDTOList = positionTypeDao.selectJoinList(PositionTypeDTO.class,
+                    new MPJLambdaWrapper<PositionTypeEntity>()
+                            .select(PositionTypeEntity::getPositionTypeId, PositionTypeEntity::getName)
+                            .isNull("previous_id"));
+            if(!positionTypeDTOList.isEmpty()) {
+                // 拼接二级分类
+                for (PositionTypeDTO positionTypeDTO : positionTypeDTOList) {
+                    List<PositionTypeDTO> kidTypes = positionTypeDao.selectJoinList(PositionTypeDTO.class,
+                            new MPJLambdaWrapper<PositionTypeEntity>()
+                                    .select(PositionTypeEntity::getPositionTypeId, PositionTypeEntity::getName)
+                                    .eq("previous_id", positionTypeDTO.getPositionTypeId()));
+                    positionTypeDTO.setKids(kidTypes);
+                }
+            }
+            return new ApiResponse<>(200, "查询成功", positionTypeDTOList);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "服务器异常");
+        }
+    }
 }

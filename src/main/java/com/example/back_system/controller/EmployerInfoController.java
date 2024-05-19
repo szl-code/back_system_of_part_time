@@ -2,7 +2,9 @@ package com.example.back_system.controller;
 
 import com.example.back_system.entity.EmployerInfoEntity;
 import com.example.back_system.pojo.ApiResponse;
+import com.example.back_system.pojo.EmployerFilterDTO;
 import com.example.back_system.service.EmployerInfoService;
+import com.example.back_system.utils.UserInformationUtil;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -159,4 +161,44 @@ public class EmployerInfoController {
     public ApiResponse<?> deleteCompletely(@RequestBody List<String> ids) {
         return employerInfoService.deleteCompletely(ids);
     }
+
+    /**
+     * 当前登录用户提交雇主认证信息-无图片（小程序端使用）
+     * @param employerInfo 雇主数据
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/certificationSubmit1")
+    public ApiResponse<?> employerCertificationSubmit1(@RequestBody EmployerInfoEntity employerInfo) {
+        return employerInfoService.currentUserEmployerCertificationSubmit1(employerInfo);
+    }
+    /**
+     * 当前登录用户提交雇主认证信息-仅图片（小程序端使用）
+     * @param file 图片文件
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/certificationSubmit2")
+    public ApiResponse<?> employerCertificationSubmit2(@RequestParam("file") MultipartFile file) {
+        return employerInfoService.currentUserEmployerCertificationSubmit2(file);
+    }
+
+    /**
+     * 获取当前登录用户的雇主认证信息（小程序端使用）
+     * @return ApiResponse<?>
+     */
+    @GetMapping("/myCertification")
+    public ApiResponse<?> getMyCertification() {
+        String userId = UserInformationUtil.userInformation().getUser().getUserId();
+        return employerInfoService.getOneByUserId(userId);
+    }
+
+    /**
+     * 分页筛选雇主信息数据（小程序端）
+     * @param filter 筛选条件
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/pageConditionMini")
+    public ApiResponse<?> pageConditionMini(@RequestBody EmployerFilterDTO filter) {
+        return employerInfoService.getPageConditionMini(filter);
+    }
+
 }

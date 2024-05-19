@@ -23,13 +23,13 @@ public class PositionResumeEntity implements Serializable {
     @TableField(value = "resume_id")
     private String resumeId; // 简历ID
 
+    @TableField(value = "user_id")
+    private String userId; // 投递简历的大学生用户ID
+
     @TableField(value = "status")
     private String status; // 投递状态（0-待录取 1-邀面试 2-已录取 3-不合适）默认为0
 
     @TableField(value = "deliver_time")
     private LocalDateTime deliverTime; // 收藏时间
-
-    @TableField(value = "del_flag")
-    private String delFlag; // 删除标志（0未删除，1已删除），默认为0
 
 }
