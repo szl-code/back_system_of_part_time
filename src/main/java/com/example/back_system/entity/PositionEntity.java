@@ -26,6 +26,12 @@ public class PositionEntity implements Serializable {
     @TableField(value = "work_address")
     private String workAddress;
 
+    @TableField(value = "longitude")
+    private Double longitude; // 经度
+
+    @TableField(value = "latitude")
+    private Double latitude; // 纬度
+
     @TableField(value = "position_type")
     private String positionType;
 

@@ -35,13 +35,6 @@ public interface ResumeFavoritesService extends IService<ResumeFavoritesEntity> 
     ApiResponse<?> addOne(ResumeFavoritesEntity resumeFavorites);
 
     /**
-     * 逻辑删除简历收藏数据
-     * @param ids 需要删除的简历收藏ID
-     * @return ApiResponse<?>
-     */
-    ApiResponse<?> deleteLogical(List<String> ids);
-
-    /**
      * 彻底删除简历收藏数据
      *
      * @param ids 需要删除的简历收藏ID
@@ -50,10 +43,16 @@ public interface ResumeFavoritesService extends IService<ResumeFavoritesEntity> 
     ApiResponse<?> deleteCompletely(List<String> ids);
 
     /**
-     * 还原简历收藏数据
-     * @param ids 需要还原的简历收藏ID
+     * 查询当前用户收藏的所有简历（小程序端）
      * @return ApiResponse<?>
      */
-    ApiResponse<?> restore(List<String> ids);
+    ApiResponse<?> getAllResumeFavorite();
+
+    /**
+     * 学生用户取消收藏简历小程序端）
+     * @param resumeId 需要取消收藏的简历ID
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> deleteByResumeId(String resumeId);
 
 }

@@ -25,12 +25,12 @@ public interface LoginService {
      * @return 登出结果
      */
     ApiResponse<?> logout();
-//
-//
-//    /**
-//     * 注销
-//     * @param tel
-//     * @return
-//     */
-//    ApiResponse<?> logoff(String tel);
+
+
+    /**
+     * 注销当前登录账号
+     * @param password 账号密码
+     * @return 操作结果
+     */
+    ApiResponse<?> destroyAccount(String password);
 }

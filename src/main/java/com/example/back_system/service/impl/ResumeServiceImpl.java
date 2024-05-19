@@ -1,12 +1,17 @@
 package com.example.back_system.service.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.back_system.config.SnowflakeIdGenerator;
+import com.example.back_system.dao.PositionResumeDao;
 import com.example.back_system.dao.ResumeDao;
+import com.example.back_system.dao.ResumeFavoritesDao;
+import com.example.back_system.entity.PositionResumeEntity;
 import com.example.back_system.entity.ResumeEntity;
+import com.example.back_system.entity.ResumeFavoritesEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.ResumeService;
 import com.example.back_system.utils.ImageUtil;
@@ -152,16 +157,45 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeDao, ResumeEntity> impl
         return new ApiResponse<>(200, "逻辑删除成功");
     }
 
+    @Resource
+    private ResumeFavoritesDao resumeFavoritesDao;
+    @Resource
+    private PositionResumeDao positionResumeDao;
     @Override
     public ApiResponse<?> deleteCompletely(List<String> ids) {
         for (String id : ids) {
             try {
                 resumeDao.deleteById(id);
+                resumeFavoritesDao.delete(new LambdaQueryWrapper<ResumeFavoritesEntity>()
+                        .eq(ResumeFavoritesEntity::getResumeId, id));
+                positionResumeDao.delete(new LambdaQueryWrapper<PositionResumeEntity>()
+                        .eq(PositionResumeEntity::getResumeId, id));
             } catch (Exception e) {
                 e.printStackTrace();
                 return new ApiResponse<>(300, "服务器异常，删除未全部完成");
             }
         }
         return new ApiResponse<>(200, "彻底删除成功");
+    }
+
+
+
+    @Override
+    public ApiResponse<?> addMyResume(String resumeJson, MultipartFile file) {
+        try {
+            String userId = UserInformationUtil.userInformation().getUser().getUserId();
+            ResumeEntity resume = JSON.parseObject(resumeJson, ResumeEntity.class);
+            // 生成ID
+            resume.setUserId(userId);
+            resume.setResumeId(snowflakeIdGenerator.generateId());
+            String photo = ImageUtil.imageHandler(file, resume.getResumeId(), "resume");
+            resume.setPhoto(photo);
+            resume.setCreateBy(userId);
+            resumeDao.insert(resume);
+            return new ApiResponse<>(200, "添加成功");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "服务器异常");
+        }
     }
 }

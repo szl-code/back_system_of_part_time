@@ -1,9 +1,11 @@
 package com.example.back_system.controller;
 
-import com.example.back_system.entity.CommentEntity;
 import com.example.back_system.entity.PositionEntity;
 import com.example.back_system.pojo.ApiResponse;
+import com.example.back_system.pojo.PositionFilter2DTO;
+import com.example.back_system.pojo.PositionFilterDTO;
 import com.example.back_system.service.PositionService;
+import com.example.back_system.utils.UserInformationUtil;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -122,4 +124,81 @@ public class PositionController {
         return positionService.deleteCompletely(ids);
     }
 
+
+
+
+    /**
+     * 分页筛选兼职数据（小程序端）
+     * @param filter 筛选条件
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/pageConditionMini")
+    public ApiResponse<?> pageConditionMini(@RequestBody PositionFilterDTO filter) {
+        return positionService.getPageConditionMini(filter);
+    }
+
+    /**
+     * 分页搜索附近的兼职（小程序端）
+     * @param filter 筛选条件
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/pageConditionNearByMini")
+    public ApiResponse<?> pageConditionNearByMini(@RequestBody PositionFilter2DTO filter) {
+        return positionService.getPageConditionNearByMini(filter);
+    }
+
+    /**
+     * 分页推荐兼职（小程序端）
+     * @param filter 筛选条件
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/pageConditionRecommendedMini")
+    public ApiResponse<?> pageConditionRecommendedMini(@RequestBody PositionFilterDTO filter) {
+        return positionService.getPageConditionRecommendedMini(filter);
+    }
+
+    /**
+     * 查询当前登录用户发布的兼职（小程序端）
+     * @param position 查询条件
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/currentUserPositionPublish")
+    public ApiResponse<?> currentUserPositionPublish(@RequestBody PositionEntity position) {
+        String userId = UserInformationUtil.userInformation().getUser().getUserId();
+        position.setUserId(userId);
+        return positionService.getCondition(position);
+    }
+
+    /**
+     * 雇主用户发布兼职（小程序端）
+     * @param position 兼职数据
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/publishPosition")
+    public ApiResponse<?> publishPosition(@RequestBody PositionEntity position) {
+        String userId = UserInformationUtil.userInformation().getUser().getUserId();
+        position.setUserId(userId);
+        return positionService.addOne(position);
+    }
+
+    /**
+     * 雇主用户删除发布的兼职（小程序端）
+     * @param positionId 需要删除的兼职ID
+     * @param delTime 删除时间
+     * @return ApiResponse<?>
+     */
+    @DeleteMapping("/deletePositionPublish")
+    public ApiResponse<?> deletePositionPublish(@RequestParam String positionId,@RequestParam String delTime) {
+        return positionService.deletePositionPublish(positionId, delTime);
+    }
+
+    /**
+     * 按主键查询简单的兼职数据
+     * @param positionId 兼职ID
+     * @return ApiResponse<?>
+     */
+    @GetMapping("/getSimplePositionById/{positionId}")
+    public ApiResponse<?> getSimplePositionById(@PathVariable Serializable positionId) {
+        return positionService.getSimplePositionById(positionId);
+    }
 }

@@ -112,4 +112,13 @@ public class PositionTypeController {
         return positionTypeService.conditionFirst(positionType);
     }
 
+    /**
+     * 查询封装的一级和二级兼职分类数据（小程序端使用）
+     * @return ApiResponse<?> 封装好的分类数据
+     */
+    @GetMapping("/allType")
+    public ApiResponse<?> allType() {
+        return positionTypeService.getAllTypeBoxed();
+    }
+
 }

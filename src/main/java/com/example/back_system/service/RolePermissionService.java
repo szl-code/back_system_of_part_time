@@ -31,13 +31,6 @@ public interface RolePermissionService extends IService<RolePermissionEntity> {
      */
     ApiResponse<?> addOne(RolePermissionEntity rolePermission);
 
-//    /**
-//     * 修改角色权限数据
-//     * @param rolePermission 修改后的角色权限数据
-//     * @return ApiResponse<?>
-//     */
-//    ApiResponse<?> updateOne(RolePermissionEntity rolePermission);
-
     /**
      * 根据角色ID彻底删除角色权限数据
      * @param roleIdList 需要删除的角色ID

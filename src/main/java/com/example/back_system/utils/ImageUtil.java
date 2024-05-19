@@ -35,6 +35,31 @@ public class ImageUtil {
     }
 
     /**
+     * 单张图片保存处理程序2
+     * @param file       图片文件
+     * @param folderName 指定保存的文件夹
+     * @return String 新文件名
+     */
+    public static String imageHandlerRandom(MultipartFile file, String folderName) {
+        //获取文件名
+        String fileName = file.getOriginalFilename();
+        //获取文件后缀名
+        assert fileName != null;
+        String suffixName = fileName.substring(fileName.lastIndexOf("."));
+        //重新生成文件名
+        fileName = UUID.randomUUID() + suffixName;
+        //指定本地文件夹存储图片
+        String filePath = "C:\\Users\\漂流派\\Desktop\\test\\" + folderName + "/";
+        try {
+            //将图片以指定文件名保存到指定文件夹
+            file.transferTo(new File(filePath + fileName));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return fileName;
+    }
+
+    /**
      * 多张图片保存处理程序
      * @param files 图片列表
      * @param folderName 指定保存的文件夹

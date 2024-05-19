@@ -28,13 +28,6 @@ public interface PositionResumeService extends IService<PositionResumeEntity> {
     ApiResponse<?> getOneById(Serializable positionResumeId);
 
     /**
-     * 逻辑删除兼职投递数据
-     * @param ids 需要删除的兼职投递ID
-     * @return ApiResponse<?>
-     */
-    ApiResponse<?> deleteLogical(List<String> ids);
-
-    /**
      * 彻底删除兼职投递数据
      *
      * @param ids 需要删除的兼职投递ID
@@ -43,10 +36,33 @@ public interface PositionResumeService extends IService<PositionResumeEntity> {
     ApiResponse<?> deleteCompletely(List<String> ids);
 
     /**
-     * 还原兼职投递数据
-     * @param ids 需要还原的兼职投递ID
+     * 查询当前用户投递数据
+     * @param positionResume 查询条件
      * @return ApiResponse<?>
      */
-    ApiResponse<?> restore(List<String> ids);
+    ApiResponse<?> getCurrentUserPositionSendCondition(PositionResumeEntity positionResume);
+
+
+    /**
+     * 添加投递数据
+     * @param positionResume 投递数据
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> addOne(PositionResumeEntity positionResume);
+
+    /**
+     * 条件查询兼职收到的简历
+     * @param positionResume 查询条件
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> getResumeCondition(PositionResumeEntity positionResume);
+
+    /**
+     * 修改投递状态
+     * @param id 投递ID
+     * @param status 状态
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> updateById(String id, String status);
 
 }

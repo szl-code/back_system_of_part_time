@@ -41,5 +41,15 @@ public class LoginController {
         return loginService.logout();
     }
 
+    /**
+     * 注销当前登录账号
+     * @param password 账号密码
+     * @return 操作结果
+     */
+    @GetMapping("/destroyAccount")
+    public ApiResponse<?> destroyAccount(@RequestParam String password){
+        return loginService.destroyAccount(password);
+    }
+
 
 }

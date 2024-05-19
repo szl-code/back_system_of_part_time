@@ -168,6 +168,30 @@ public class UserController {
     }
 
     /**
+     * 修改当前登录的用户的头像（小程序端使用）
+     *
+     * @param multipartFile 头像文件
+     * @param updateTime 修改时间
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/updateImageMiniProgram")
+    public ApiResponse<?> updateImageMiniProgram(@RequestParam("file") MultipartFile multipartFile,
+                                                 @RequestParam String updateTime) {
+        return userService.updateImage(multipartFile,updateTime);
+    }
+
+    /**
+     * 修改当前登录的用户信息（小程序端使用）
+     *
+     * @param user 用户信息
+     * @return ApiResponse<?>
+     */
+    @PutMapping("/updateCurrentUserInfoMiniProgram")
+    public ApiResponse<?> updateCurrentUserInfoMiniProgram(@RequestBody UserEntity user) {
+        return userService.updateCurrentUserInfo(user);
+    }
+
+    /**
      * 修改当前登录的用户密码
      * @param password 原密码
      * @param newPassword 新密码
@@ -179,5 +203,14 @@ public class UserController {
                                          @RequestParam  String newPassword,
                                          @RequestParam String updateTime) {
         return userService.updatePassword(password, newPassword, updateTime);
+    }
+
+    /**
+     * 更新当前登录的用户在redis中的缓存信息
+     * @return ApiResponse<?>
+     */
+    @GetMapping("/refresh")
+    public ApiResponse<?> refresh() {
+        return userService.refresh();
     }
 }

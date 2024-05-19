@@ -27,11 +27,12 @@ public interface EmployerFavoritesService extends IService<EmployerFavoritesEnti
     ApiResponse<?> getOneById(Serializable employerFavoritesId);
 
     /**
-     * 逻辑删除雇主收藏数据
-     * @param ids 需要删除的雇主收藏ID
+     * 条件查询雇主收藏数据
+     *
+     * @param employerFavorite 查询条件
      * @return ApiResponse<?>
      */
-    ApiResponse<?> deleteLogical(List<String> ids);
+    ApiResponse<?> getCondition(EmployerFavoritesEntity employerFavorite);
 
     /**
      * 彻底删除雇主收藏数据
@@ -41,10 +42,25 @@ public interface EmployerFavoritesService extends IService<EmployerFavoritesEnti
      */
     ApiResponse<?> deleteCompletely(List<String> ids);
 
+
     /**
-     * 还原雇主收藏数据
-     * @param ids 需要还原的雇主收藏ID
+     * 添加雇主信息收藏数据
+     * @param employerFavorite 收藏的雇主信息数据
      * @return ApiResponse<?>
      */
-    ApiResponse<?> restore(List<String> ids);
+    ApiResponse<?> addOne(EmployerFavoritesEntity employerFavorite);
+
+    /**
+     * 根据雇主信息ID删除雇主收藏数据
+     * @param employerInfoId 雇主信息ID
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> deleteByEmployerInfoId(String employerInfoId);
+
+    /**
+     * 查询当前用户收藏的所有雇主信息（小程序端）
+     * @return ApiResponse<?> 返回封装的雇主信息
+     */
+    ApiResponse<?> getAllEmployerInfoFavoriteBoxed();
+
 }

@@ -1,15 +1,17 @@
 package com.example.back_system.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.back_system.config.SnowflakeIdGenerator;
 import com.example.back_system.dao.CommentDao;
+import com.example.back_system.dao.EmployerInfoDao;
 import com.example.back_system.entity.CommentEntity;
+import com.example.back_system.entity.EmployerInfoEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.CommentService;
 import com.example.back_system.utils.UserInformationUtil;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
@@ -20,9 +22,6 @@ import java.util.List;
 
 @Service("commentService")
 public class CommentServiceImpl extends ServiceImpl<CommentDao, CommentEntity> implements CommentService {
-
-    @Resource
-    private ModelMapper modelMapper;
 
     @Resource
     private CommentDao commentDao;
@@ -44,18 +43,19 @@ public class CommentServiceImpl extends ServiceImpl<CommentDao, CommentEntity> i
             return new ApiResponse<>(200, "查询成功", commentPage);
         } catch (Exception e) {
             e.printStackTrace();
-            return new ApiResponse<>(300, "服务器异常");
+            return new ApiResponse<>(300, "查询失败");
         }
     }
 
     @Override
     public ApiResponse<?> getCondition(CommentEntity comment) {
         try {
-            List<CommentEntity> commentList = commentDao.selectList(new QueryWrapper<>(comment));
+            List<CommentEntity> commentList = commentDao.selectList(new QueryWrapper<>(comment)
+                    .orderByDesc("create_time"));
             return new ApiResponse<>(200, "查询成功", commentList);
         } catch (Exception e) {
             e.printStackTrace();
-            return new ApiResponse<>(300, "服务器异常");
+            return new ApiResponse<>(300, "查询失败");
         }
     }
 
@@ -66,9 +66,12 @@ public class CommentServiceImpl extends ServiceImpl<CommentDao, CommentEntity> i
             return new ApiResponse<>(200, "查询成功", comment);
         } catch (Exception e) {
             e.printStackTrace();
-            return new ApiResponse<>(300, "服务器异常");
+            return new ApiResponse<>(300, "查询失败");
         }
     }
+
+    @Resource
+    private EmployerInfoDao employerInfoDao;
 
     @Override
     public ApiResponse<?> addOne(CommentEntity comment) {
@@ -78,10 +81,21 @@ public class CommentServiceImpl extends ServiceImpl<CommentDao, CommentEntity> i
             String userId = UserInformationUtil.userInformation().getUser().getUserId();
             comment.setCreateBy(userId);
             commentDao.insert(comment);
+            // 评价添加成功后，更新雇主信息的评价数据
+            EmployerInfoEntity employerInfo = employerInfoDao.selectById(comment.getEmployerInfoId());
+            Double score = ObjectUtils.isEmpty(employerInfo.getScore()) ? Double.valueOf(0.0) : employerInfo.getScore();
+            Integer commentNumber = employerInfo.getCommentNumber();
+            score = (score * commentNumber + comment.getScore()) / (commentNumber + 1);
+            commentNumber++;
+            employerInfoDao.update(null, new LambdaUpdateWrapper<EmployerInfoEntity>()
+                    .set(EmployerInfoEntity::getScore, score)
+                    .set(EmployerInfoEntity::getCommentNumber, commentNumber)
+                    .set(EmployerInfoEntity::getUpdateTime, comment.getCreateTime())
+                    .eq(EmployerInfoEntity::getEmployerInfoId, employerInfo.getEmployerInfoId()));
             return new ApiResponse<>(200, "添加成功");
         } catch (Exception e) {
             e.printStackTrace();
-            return new ApiResponse<>(300, "服务器异常");
+            return new ApiResponse<>(300, "添加失败");
         }
     }
 

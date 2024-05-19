@@ -48,16 +48,6 @@ public class UserRoleController {
         return userRoleService.addOne(userRole);
     }
 
-//    /**
-//     * 修改用户角色数据
-//     * @param userRole 修改后的用户角色限数据
-//     * @return ApiResponse<?>
-//     */
-//    @PutMapping("/update")
-//    public ApiResponse<?> update(@RequestBody UserRoleEntity userRole) {
-//        return userRoleService.updateOne(userRole);
-//    }
-
     /**
      * 根据用户ID彻底删除用户角色数据
      * @param userIdList 需要删除的用户ID
@@ -86,6 +76,15 @@ public class UserRoleController {
     @DeleteMapping("/deleteById")
     public ApiResponse<?> deleteById(@RequestBody List<UserRoleEntity> ids) {
         return userRoleService.deleteByIds(ids);
+    }
+
+    /**
+     * 获取当前登录用户的角色
+     * @return ApiResponse<?>
+     */
+    @GetMapping("/currentUserRole")
+    public ApiResponse<?> currentUserRole() {
+        return userRoleService.getCurrentUserRole();
     }
 
 }

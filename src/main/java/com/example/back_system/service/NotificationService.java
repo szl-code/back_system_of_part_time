@@ -86,4 +86,17 @@ public interface NotificationService extends IService<NotificationEntity> {
      */
     ApiResponse<?> unreadNumber();
 
+    /**
+     * 根据 notificationId 查询当前用户收到的通知
+     * @param notificationId 通知ID
+     * @return ApiResponse<?> 返回封装过的通知数据
+     */
+    ApiResponse<?> getNotificationBoxedById(String notificationId);
+
+    /**
+     * 当前用户标记通知为已读
+     * @param notificationId 通知ID
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> markNotificationRead(String notificationId);
 }

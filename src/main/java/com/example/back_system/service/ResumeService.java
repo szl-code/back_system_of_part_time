@@ -73,4 +73,13 @@ public interface ResumeService extends IService<ResumeEntity> {
      */
     ApiResponse<?> deleteCompletely(List<String> ids);
 
+    /**
+     * 当前用户添加简历
+     * @param resumeJson 简历数据
+     * @param file 图片文件
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> addMyResume(String resumeJson,MultipartFile file);
+
+
 }

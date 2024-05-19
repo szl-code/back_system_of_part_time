@@ -3,6 +3,8 @@ package com.example.back_system.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.example.back_system.entity.PositionEntity;
 import com.example.back_system.pojo.ApiResponse;
+import com.example.back_system.pojo.PositionFilter2DTO;
+import com.example.back_system.pojo.PositionFilterDTO;
 
 import java.io.Serializable;
 import java.util.List;
@@ -80,5 +82,45 @@ public interface PositionService extends IService<PositionEntity> {
      * @return ApiResponse<?>
      */
     ApiResponse<?> deleteCompletely(List<String> ids);
+
+
+
+
+    /**
+     * 分页筛选兼职数据（小程序端）
+     * @param filter 筛选条件
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> getPageConditionMini(PositionFilterDTO filter);
+
+    /**
+     * 分页搜索附近的兼职（小程序端）
+     * @param filter 筛选条件
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> getPageConditionNearByMini(PositionFilter2DTO filter);
+
+    /**
+     * 分页推荐兼职（小程序端）
+     * @param filter 筛选条件
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> getPageConditionRecommendedMini(PositionFilterDTO filter);
+
+    /**
+     * 雇主用户删除发布的兼职（小程序端）
+     * @param positionId 需要删除的兼职ID
+     * @param delTime 删除时间
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> deletePositionPublish(String positionId,String delTime);
+
+    /**
+     * 按主键查询简单的兼职数据
+     * @param positionId 兼职ID
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> getSimplePositionById(Serializable positionId);
+
 
 }

@@ -3,6 +3,7 @@ package com.example.back_system.controller;
 import com.example.back_system.entity.NotificationEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.NotificationService;
+import com.example.back_system.utils.UserInformationUtil;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -118,13 +119,48 @@ public class NotificationController {
         return notificationService.currentUserNotification();
     }
 
-//    /**
-//     * 查询当前用户通知未读数量
-//     * @return ApiResponse<?>
-//     */
-//    @GetMapping("/unreadNumber")
-//    public ApiResponse<?> unreadNumber() {
-//        return notificationService.unreadNumber();
-//    }
+    /**
+     * 条件查询当前用户收到的通知
+     * @param notification 通知数据查询条件
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/currentUserReceivedNotificationCondition")
+    public ApiResponse<?> currentUserReceivedNotificationCondition(@RequestBody NotificationEntity notification) {
+        notification.setReceiverId(UserInformationUtil.userInformation().getUser().getUserId());
+        return notificationService.getCondition(notification);
+    }
+
+    /**
+     * 根据 notificationId 查询当前用户收到的通知
+     * @param notificationId 通知ID
+     * @return ApiResponse<?> 返回封装过的通知数据
+     */
+    @GetMapping("/getNotificationById")
+    public ApiResponse<?> getNotificationBoxedById(@RequestParam String notificationId) {
+        return notificationService.getNotificationBoxedById(notificationId);
+    }
+
+    /**
+     * 当前用户标记通知为已读
+     * @param notificationId 通知ID
+     * @return ApiResponse<?>
+     */
+    @GetMapping("/markNotificationRead")
+    public ApiResponse<?> markNotificationRead(@RequestParam String notificationId) {
+        return notificationService.markNotificationRead(notificationId);
+    }
+
+    /**
+     * 发送通知
+     * @param notification 通知数据
+     * @return ApiResponse<?>
+     */
+    @PostMapping("/sendNotification")
+    public ApiResponse<?> sendNotification(@RequestBody NotificationEntity notification) {
+        notification.setSenderId(UserInformationUtil.userInformation().getUser().getUserId());
+        notification.setNotificationType("1");
+        return notificationService.addOne(notification);
+    }
+
 
 }

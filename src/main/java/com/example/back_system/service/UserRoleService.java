@@ -31,13 +31,6 @@ public interface UserRoleService extends IService<UserRoleEntity> {
      */
     ApiResponse<?> addOne(UserRoleEntity userRole);
 
-//    /**
-//     * 修改用户角色数据
-//     * @param userRole 修改后的用户角色限数据
-//     * @return ApiResponse<?>
-//     */
-//    ApiResponse<?> updateOne(UserRoleEntity userRole);
-
     /**
      * 根据用户ID彻底删除用户角色数据
      * @param userIdList 需要删除的用户ID
@@ -58,5 +51,11 @@ public interface UserRoleService extends IService<UserRoleEntity> {
      * @return ApiResponse<?>
      */
     ApiResponse<?> deleteByIds(List<UserRoleEntity> ids);
+
+    /**
+     * 获取当前登录用户的角色
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> getCurrentUserRole();
 
 }
