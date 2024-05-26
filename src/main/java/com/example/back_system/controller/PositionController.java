@@ -201,4 +201,14 @@ public class PositionController {
     public ApiResponse<?> getSimplePositionById(@PathVariable Serializable positionId) {
         return positionService.getSimplePositionById(positionId);
     }
+
+    /**
+     * 按兼职ID查询发布者用户简单信息
+     * @param positionId 兼职ID
+     * @return ApiResponse<?>
+     */
+    @GetMapping("getPublisher/{positionId}")
+    public ApiResponse<?> getPublisherById(@PathVariable Serializable positionId) {
+        return positionService.getPublisherById(positionId);
+    }
 }

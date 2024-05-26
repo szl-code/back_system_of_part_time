@@ -23,8 +23,8 @@ public class ChatRecordsEntity implements Serializable {
     @TableField(value = "receiver_id")
     private String receiverId; // 接收者ID
 
-    @TableField(value = "message")
-    private String message; // 聊天内容
+    @TableField(value = "content")
+    private String content; // 聊天内容
 
     @TableField(value = "create_time")
     private LocalDateTime createTime; // 发送时间

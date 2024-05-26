@@ -45,7 +45,7 @@ public class CommentController {
      * @param commentId 评价ID
      * @return ApiResponse<?>
      */
-    @GetMapping("/{commentId}")
+    @GetMapping("/getOne/{commentId}")
     public ApiResponse<?> getById(@PathVariable Serializable commentId) {
         return commentService.getOneById(commentId);
     }

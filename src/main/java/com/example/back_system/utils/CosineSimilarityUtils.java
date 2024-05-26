@@ -1,6 +1,5 @@
 package com.example.back_system.utils;
 
-import com.example.back_system.entity.PositionEntity;
 import com.sun.istack.internal.NotNull;
 import org.wltea.analyzer.core.IKSegmenter;
 import org.wltea.analyzer.core.Lexeme;

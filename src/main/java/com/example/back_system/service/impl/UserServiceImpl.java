@@ -9,6 +9,7 @@ import com.example.back_system.config.SnowflakeIdGenerator;
 import com.example.back_system.dao.*;
 import com.example.back_system.entity.*;
 import com.example.back_system.pojo.ApiResponse;
+import com.example.back_system.pojo.ChatListDTO;
 import com.example.back_system.pojo.LoginUser;
 import com.example.back_system.service.UserService;
 import com.example.back_system.utils.ImageUtil;
@@ -224,6 +225,9 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
         return new ApiResponse<>(200, "逻辑删除成功");
     }
 
+    @Resource
+    private ChatListDao chatListDao;
+    @Resource ChatRecordsDao chatRecordsDao;
     @Override
     public ApiResponse<?> deleteCompletely(List<String> ids) {
         for (String id : ids) {
@@ -246,6 +250,11 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
                 employerInfoDao.delete(new QueryWrapper<EmployerInfoEntity>().eq("user_id", id));
                 // 删除学生信息
                 studentInfoDao.delete(new QueryWrapper<StudentInfoEntity>().eq("user_id", id));
+                // 删除聊天信息
+                chatListDao.delete(new QueryWrapper<ChatListEntity>().eq("my_id", id)
+                        .or().eq("opposite_id", id));
+                chatRecordsDao.delete(new QueryWrapper<ChatRecordsEntity>().eq("sender_id", id)
+                        .or().eq("receiver_id", id));
             } catch (Exception e) {
                 e.printStackTrace();
                 return new ApiResponse<>(300, "服务器异常，删除未全部完成");
@@ -378,6 +387,23 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
         } catch (Exception e) {
             e.printStackTrace();
             return new ApiResponse<>(300, "刷新失败");
+        }
+    }
+
+    @Override
+    public ApiResponse<?> getSimpleUser(String userId) {
+        try {
+            ChatListDTO simpleUser = userDao.selectJoinOne(ChatListDTO.class,
+                    new MPJLambdaWrapper<UserEntity>()
+                            .selectAs(UserEntity::getUserId, ChatListDTO::getOppositeId)
+                            .selectAs(UserEntity::getAvatar, ChatListDTO::getOppositeAvatar)
+                            .selectAs(UserEntity::getNickname, ChatListDTO::getOppositeNickname)
+                            .eq(UserEntity::getUserId, userId));
+            simpleUser.setOppositeAvatar(ImageUtil.imagePathAccessible(simpleUser.getOppositeAvatar(), "user"));
+            return new ApiResponse<>(200, "查询成功", simpleUser);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "服务器异常");
         }
     }
 

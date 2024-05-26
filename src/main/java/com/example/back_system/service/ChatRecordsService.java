@@ -67,4 +67,18 @@ public interface ChatRecordsService extends IService<ChatRecordsEntity> {
      */
     ApiResponse<?> deleteCompletely(List<String> ids);
 
+    /**
+     * 发送消息（小程序端使用）
+     * @param record 消息数据
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> sendMessage(ChatRecordsEntity record);
+
+    /**
+     * 获取当前用户与某个用户的聊天消息（小程序端使用）
+     * @param oppositeId 对方用户ID
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> getMessageWithAnotherUser(String oppositeId);
+
 }

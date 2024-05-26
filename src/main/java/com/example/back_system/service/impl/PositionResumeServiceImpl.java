@@ -70,7 +70,7 @@ public class PositionResumeServiceImpl extends ServiceImpl<PositionResumeDao, Po
                 return new ApiResponse<>(300, "服务器异常，删除未全部完成");
             }
         }
-        return new ApiResponse<>(200, "逻辑删除成功");
+        return new ApiResponse<>(200, "删除成功");
     }
 
 

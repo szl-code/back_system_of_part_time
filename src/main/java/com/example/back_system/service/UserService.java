@@ -123,4 +123,11 @@ public interface UserService extends IService<UserEntity> {
      */
     ApiResponse<?> refresh();
 
+    /**
+     * 根据用户id获取用户简单信息
+     * @param userId 用户ID
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> getSimpleUser(String userId);
+
 }

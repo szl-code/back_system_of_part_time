@@ -8,6 +8,7 @@ import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.pojo.LoginUser;
 import com.example.back_system.pojo.LoginUserDTO;
 import com.example.back_system.service.LoginService;
+import com.example.back_system.service.UserService;
 import com.example.back_system.utils.*;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,7 +20,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
@@ -130,49 +133,22 @@ public class LoginServiceImpl implements LoginService {
     }
 
     @Resource
-    private ResumeDao resumeDao;
-    @Resource
-    private PositionDao positionDao;
-    @Resource
-    private ResumeFavoritesDao resumeFavoritesDao;
-    @Resource
-    private PositionFavoritesDao positionFavoritesDao;
-    @Resource
-    private EmployerFavoritesDao employerFavoritesDao;
-    @Resource
-    private EmployerInfoDao employerInfoDao;
-    @Resource
-    private StudentInfoDao studentInfoDao;
+    private UserService userService;
+
     @Override
     public ApiResponse<?> destroyAccount(String password) {
         String userId = UserInformationUtil.userInformation().getUser().getUserId();
         UserEntity user = userDao.selectById(userId);
         if (passwordEncoder.matches(password, user.getPassword())) {
-            try {
-                // 删除user_role表中对应的信息
-                userRoleDao.delete(new QueryWrapper<UserRoleEntity>().eq("user_id",userId));
-                // 删除收藏简历信息
-                resumeFavoritesDao.delete(new QueryWrapper<ResumeFavoritesEntity>().eq("user_id",userId));
-                // 删除收藏兼职岗位信息
-                positionFavoritesDao.delete(new QueryWrapper<PositionFavoritesEntity>().eq("user_id",userId));
-                // 删除简历信息
-                resumeDao.delete(new QueryWrapper<ResumeEntity>().eq("user_id",userId));
-                // 删除兼职岗位信息
-                positionDao.delete(new QueryWrapper<PositionEntity>().eq("user_id",userId));
-                // 删除收藏雇主信息
-                employerFavoritesDao.delete(new QueryWrapper<EmployerFavoritesEntity>().eq("user_id",userId));
-                // 删除雇主信息
-                employerInfoDao.delete(new QueryWrapper<EmployerInfoEntity>().eq("user_id",userId));
-                // 删除学生信息
-                studentInfoDao.delete(new QueryWrapper<StudentInfoEntity>().eq("user_id",userId));
-                // 删除用户
-                userDao.deleteById(userId);
+            List<String> list = new ArrayList<>();
+            list.add(userId);
+            // 删除用户相关信息
+            ApiResponse<?> apiResponse = userService.deleteCompletely(list);
+            if (apiResponse.getCode() == 200) {
                 redisCache.deleteObject(userId);
                 return new ApiResponse<>(200, "注销成功");
-            } catch (Exception e) {
-                e.printStackTrace();
-                return new ApiResponse<>(300, "注销失败");
             }
+            return new ApiResponse<>(300, "注销失败");
         }
         return new ApiResponse<>(300, "密码错误");
     }

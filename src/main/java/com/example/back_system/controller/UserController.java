@@ -213,4 +213,14 @@ public class UserController {
     public ApiResponse<?> refresh() {
         return userService.refresh();
     }
+
+    /**
+     * 根据用户id获取用户简单信息
+     * @param userId 用户ID
+     * @return ApiResponse<?>
+     */
+    @GetMapping("/getSimpleUser")
+    public ApiResponse<?> getSimpleUser(@RequestParam String userId) {
+        return userService.getSimpleUser(userId);
+    }
 }

@@ -12,12 +12,10 @@ import com.example.back_system.dao.PositionFavoritesDao;
 import com.example.back_system.dao.PositionResumeDao;
 import com.example.back_system.dao.UserDao;
 import com.example.back_system.entity.*;
-import com.example.back_system.pojo.ApiResponse;
-import com.example.back_system.pojo.PositionFilter2DTO;
-import com.example.back_system.pojo.PositionFilterDTO;
-import com.example.back_system.pojo.SimplePositionDTO;
+import com.example.back_system.pojo.*;
 import com.example.back_system.service.PositionService;
 import com.example.back_system.utils.CosineSimilarityUtils;
+import com.example.back_system.utils.ImageUtil;
 import com.example.back_system.utils.UserInformationUtil;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.springframework.stereotype.Service;
@@ -330,6 +328,24 @@ public class PositionServiceImpl extends ServiceImpl<PositionDao, PositionEntity
                             .leftJoin(EmployerInfoEntity.class, "e", EmployerInfoEntity::getUserId, UserEntity::getUserId)
                             .eq(PositionEntity::getPositionId, positionId));
             return new ApiResponse<>(200, "查询成功", position);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "服务器异常");
+        }
+    }
+
+    @Override
+    public ApiResponse<?> getPublisherById(Serializable positionId) {
+        try {
+            ChatListDTO simpleUser = positionDao.selectJoinOne(ChatListDTO.class,
+                    new MPJLambdaWrapper<PositionEntity>()
+                            .selectAs(UserEntity::getUserId, ChatListDTO::getOppositeId)
+                            .selectAs(UserEntity::getAvatar, ChatListDTO::getOppositeAvatar)
+                            .selectAs(UserEntity::getNickname, ChatListDTO::getOppositeNickname)
+                            .leftJoin(UserEntity.class, UserEntity::getUserId, PositionEntity::getUserId)
+                            .eq(PositionEntity::getPositionId, positionId));
+            simpleUser.setOppositeAvatar(ImageUtil.imagePathAccessible(simpleUser.getOppositeAvatar(), "user"));
+            return new ApiResponse<>(200, "查询成功", simpleUser);
         } catch (Exception e) {
             e.printStackTrace();
             return new ApiResponse<>(300, "服务器异常");

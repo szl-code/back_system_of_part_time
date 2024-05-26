@@ -122,5 +122,12 @@ public interface PositionService extends IService<PositionEntity> {
      */
     ApiResponse<?> getSimplePositionById(Serializable positionId);
 
+    /**
+     * 按兼职ID查询发布者用户简单信息
+     * @param positionId 兼职ID
+     * @return ApiResponse<?>
+     */
+    ApiResponse<?> getPublisherById(Serializable positionId);
+
 
 }

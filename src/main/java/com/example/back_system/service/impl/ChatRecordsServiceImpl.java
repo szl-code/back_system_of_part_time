@@ -1,13 +1,21 @@
 package com.example.back_system.service.impl;
 
+import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.back_system.config.SnowflakeIdGenerator;
+import com.example.back_system.controller.WebSocketServer;
+import com.example.back_system.dao.ChatListDao;
 import com.example.back_system.dao.ChatRecordsDao;
+import com.example.back_system.entity.ChatListEntity;
 import com.example.back_system.entity.ChatRecordsEntity;
 import com.example.back_system.pojo.ApiResponse;
 import com.example.back_system.service.ChatRecordsService;
+import com.example.back_system.utils.UserInformationUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
@@ -131,6 +139,93 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsDao, ChatReco
             }
         }
         return new ApiResponse<>(200, "彻底删除成功");
+    }
+
+    @Resource
+    private ChatListDao chatListDao;
+
+    @Override
+    public ApiResponse<?> sendMessage(ChatRecordsEntity record) {
+        String senderId = UserInformationUtil.userInformation().getUser().getUserId();
+        record.setRecordId(snowflakeIdGenerator.generateId());
+        record.setSenderId(senderId);
+        record.setDelFlag("0");
+        String receiverId = record.getReceiverId();
+        // 判断是否为第一次聊天
+        ChatListEntity myChat = chatListDao.selectOne(new LambdaQueryWrapper<ChatListEntity>()
+                .eq(ChatListEntity::getMyId, senderId)
+                .eq(ChatListEntity::getOppositeId, receiverId));
+        ChatListEntity oppositeChat = chatListDao.selectOne(new LambdaQueryWrapper<ChatListEntity>()
+                .eq(ChatListEntity::getMyId, receiverId)
+                .eq(ChatListEntity::getOppositeId, senderId));
+        try {
+            // 聊天列表不存在，新增记录
+            // 新增自己的
+            if (myChat == null) {
+                myChat = new ChatListEntity();
+                myChat.setUnread(0);
+                myChat.setId(snowflakeIdGenerator.generateId());
+                myChat.setMyId(senderId);
+                myChat.setOppositeId(receiverId);
+                chatListDao.insert(myChat);
+            } else {
+                // 自己的聊天列表已被删除，恢复
+                if ("1".equals(myChat.getDelFlag())) {
+                    myChat.setDelFlag("0");
+                    chatListDao.updateById(myChat);
+                }
+            }
+            // 新增对方的
+            if(oppositeChat == null) {
+                oppositeChat = new ChatListEntity();
+                oppositeChat.setUnread(0);
+                oppositeChat.setId(snowflakeIdGenerator.generateId());
+                oppositeChat.setMyId(receiverId);
+                oppositeChat.setOppositeId(senderId);
+                chatListDao.insert(oppositeChat);
+            } else {
+                // 对方的聊天列表已被删除，恢复
+                if ("1".equals(oppositeChat.getDelFlag())) {
+                    oppositeChat.setDelFlag("0");
+                    chatListDao.updateById(oppositeChat);
+                }
+            }
+            // 插入聊天记录
+            chatRecordsDao.insert(record);
+            // 推送消息
+            WebSocketServer.sendInfo(JSON.toJSONString(record), receiverId);
+            // 增加未读消息数量
+            ChatListEntity chatListOpposite = chatListDao.selectOne(new LambdaQueryWrapper<ChatListEntity>()
+                    .eq(ChatListEntity::getMyId, receiverId)
+                    .eq(ChatListEntity::getOppositeId, senderId));
+            chatListOpposite.setUnread(chatListOpposite.getUnread() + 1);
+            chatListDao.updateById(chatListOpposite);
+            return new ApiResponse<>(200, "发送成功", record);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "发送失败");
+        }
+    }
+
+    @Override
+    public ApiResponse<?> getMessageWithAnotherUser(String oppositeId) {
+        String senderId = UserInformationUtil.userInformation().getUser().getUserId();
+        try {
+            List<ChatRecordsEntity> recordList = chatRecordsDao.selectList(new QueryWrapper<ChatRecordsEntity>()
+                    .eq("del_flag", "0")
+                    .eq("sender_id", senderId)
+                    .eq("receiver_id", oppositeId)
+                    .or()
+                    .eq("del_flag", "0")
+                    .eq("sender_id", oppositeId)
+                    .eq("receiver_id", senderId)
+                    .orderByAsc("create_time")
+            );
+            return new ApiResponse<>(200, "查询成功", recordList);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse<>(300, "查询失败");
+        }
     }
 
 }

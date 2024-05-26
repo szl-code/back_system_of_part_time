@@ -37,7 +37,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and()
                 .authorizeRequests()
-                .antMatchers("/login","/register","/test/**").anonymous()
+                .antMatchers("/login","/register","/test/**","/websocket/**").anonymous()
                 .anyRequest().access("@securityPermissionEvaluatorHandler.hasPermission(authentication,null,null)");
 
         //把token校验过滤器添加到过滤器链中

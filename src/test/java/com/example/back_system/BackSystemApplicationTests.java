@@ -3,6 +3,7 @@ package com.example.back_system;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.example.back_system.dao.*;
+import com.example.back_system.entity.ChatRecordsEntity;
 import com.example.back_system.entity.CommentEntity;
 import com.example.back_system.entity.PositionEntity;
 import com.example.back_system.entity.UserEntity;
@@ -71,6 +72,20 @@ class BackSystemApplicationTests {
 
     @Resource
     private CommentService commentService;
+
+    @Test
+    void testOr() {
+        String senderId = "12";
+        String oppositeId = "23";
+        List<ChatRecordsEntity> recordList = chatRecordsDao.selectList(new LambdaQueryWrapper<ChatRecordsEntity>()
+                .eq(ChatRecordsEntity::getDelFlag,"0")
+                .eq(ChatRecordsEntity::getSenderId,senderId)
+                .eq(ChatRecordsEntity::getReceiverId,oppositeId)
+                .or()
+                .eq(ChatRecordsEntity::getSenderId,oppositeId)
+                .eq(ChatRecordsEntity::getReceiverId,senderId)
+        );
+    }
 
     @Test
     void test7() throws IOException {
