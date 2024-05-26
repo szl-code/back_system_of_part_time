@@ -45,7 +45,7 @@ public class NotificationController {
      * @param notificationId 通知ID
      * @return ApiResponse<?>
      */
-    @GetMapping("/{notificationId}")
+    @GetMapping("/getById/{notificationId}")
     public ApiResponse<?> getById(@PathVariable Serializable notificationId) {
         return notificationService.getOneById(notificationId);
     }

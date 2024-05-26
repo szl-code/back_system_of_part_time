@@ -66,7 +66,7 @@ public class PositionController {
      * @param positionId 兼职ID
      * @return ApiResponse<?>
      */
-    @GetMapping("/{positionId}")
+    @GetMapping("/getById/{positionId}")
     public ApiResponse<?> getById(@PathVariable Serializable positionId) {
         return positionService.getOneById(positionId);
     }
@@ -207,7 +207,7 @@ public class PositionController {
      * @param positionId 兼职ID
      * @return ApiResponse<?>
      */
-    @GetMapping("getPublisher/{positionId}")
+    @GetMapping("/getPublisher/{positionId}")
     public ApiResponse<?> getPublisherById(@PathVariable Serializable positionId) {
         return positionService.getPublisherById(positionId);
     }

@@ -44,7 +44,7 @@ public class PermissionController {
      * @param permissionId 权限ID
      * @return ApiResponse<?>
      */
-    @GetMapping("/{permissionId}")
+    @GetMapping("/getById/{permissionId}")
     public ApiResponse<?> getById(@PathVariable Serializable permissionId) {
         return permissionService.getOneById(permissionId);
     }

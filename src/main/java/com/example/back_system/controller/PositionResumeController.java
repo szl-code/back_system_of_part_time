@@ -37,7 +37,7 @@ public class PositionResumeController {
      * @param positionResumeId 兼职投递ID
      * @return ApiResponse<?>
      */
-    @GetMapping("/{positionResumeId}")
+    @GetMapping("/getById/{positionResumeId}")
     public ApiResponse<?> getOneById(@PathVariable Serializable positionResumeId) {
         return positionResumeService.getOneById(positionResumeId);
     }

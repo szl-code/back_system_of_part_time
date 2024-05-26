@@ -49,7 +49,7 @@ public class UserController {
      * @param userId 用户ID
      * @return ApiResponse<?>
      */
-    @GetMapping("/{userId}")
+    @GetMapping("/getById/{userId}")
     public ApiResponse<?> getById(@PathVariable Serializable userId) {
         return userService.getOneById(userId);
     }
@@ -117,7 +117,7 @@ public class UserController {
     }
 
     /**
-     * 启用、停用用户数据（针对无认证信息或已认证的用户）
+     * 启用、停用用户数据
      *
      * @param ids    需要启用、停用的用户ID
      * @param status 启用或停用的状态

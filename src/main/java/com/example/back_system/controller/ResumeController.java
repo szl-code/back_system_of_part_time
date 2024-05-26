@@ -46,7 +46,7 @@ public class ResumeController {
      * @param resumeId 简历ID
      * @return ApiResponse<?>
      */
-    @GetMapping("/{resumeId}")
+    @GetMapping("/getById/{resumeId}")
     public ApiResponse<?> getById(@PathVariable Serializable resumeId) {
         return resumeService.getOneById(resumeId);
     }

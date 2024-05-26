@@ -44,7 +44,7 @@ public class PositionTypeController {
      * @param positionTypeId 兼职分类ID
      * @return ApiResponse<?>
      */
-    @GetMapping("/{positionTypeId}")
+    @GetMapping("/getById/{positionTypeId}")
     public ApiResponse<?> getById(@PathVariable Serializable positionTypeId) {
         return positionTypeService.getOneById(positionTypeId);
     }

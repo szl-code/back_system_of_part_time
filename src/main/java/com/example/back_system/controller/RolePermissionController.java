@@ -16,20 +16,6 @@ public class RolePermissionController {
     private RolePermissionService rolePermissionService;
 
     /**
-     * 分页条件查询角色权限数据
-     *
-     * @param pageNum        当前页数
-     * @param pageSize       每页条数
-     * @param rolePermission 角色权限数据查询条件
-     * @return ApiResponse<?>
-     */
-    @PostMapping("/pageCondition")
-    public ApiResponse<?> pageCondition(@RequestParam Integer pageNum, @RequestParam Integer pageSize,
-                                        @RequestBody RolePermissionEntity rolePermission) {
-        return rolePermissionService.getPage(pageNum, pageSize, rolePermission);
-    }
-
-    /**
      * 条件查询角色权限数据
      *
      * @param rolePermission 角色权限数据查询条件
@@ -38,50 +24,6 @@ public class RolePermissionController {
     @PostMapping("/condition")
     public ApiResponse<?> condition(@RequestBody RolePermissionEntity rolePermission) {
         return rolePermissionService.getCondition(rolePermission);
-    }
-
-    /**
-     * 添加角色权限数据
-     *
-     * @param rolePermission 角色权限数据
-     * @return ApiResponse<?>
-     */
-    @PostMapping("/add")
-    public ApiResponse<?> add(@RequestBody RolePermissionEntity rolePermission) {
-        return rolePermissionService.addOne(rolePermission);
-    }
-
-    /**
-     * 根据角色ID彻底删除角色权限数据
-     *
-     * @param roleIdList 需要删除的角色ID
-     * @return ApiResponse<?>
-     */
-    @DeleteMapping("/deleteByRoleId")
-    public ApiResponse<?> deleteByRoleId(@RequestBody List<String> roleIdList) {
-        return rolePermissionService.deleteByRoleId(roleIdList);
-    }
-
-    /**
-     * 根据权限ID彻底删除角色权限数据
-     *
-     * @param permissionIdList 需要删除的权限ID
-     * @return ApiResponse<?>
-     */
-    @DeleteMapping("/deleteByPermissionId")
-    public ApiResponse<?> deleteByPermissionId(@RequestBody List<String> permissionIdList) {
-        return rolePermissionService.deleteByPermissionId(permissionIdList);
-    }
-
-    /**
-     * 根据角色ID和权限ID彻底删除角色权限数据
-     *
-     * @param ids 需要删除的角色ID和权限ID组合
-     * @return ApiResponse<?>
-     */
-    @DeleteMapping("/deleteById")
-    public ApiResponse<?> deleteById(@RequestBody List<RolePermissionEntity> ids) {
-        return rolePermissionService.deleteByIds(ids);
     }
 
     /**

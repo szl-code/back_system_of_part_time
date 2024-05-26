@@ -44,7 +44,7 @@ public class RoleController {
      * @param roleId 角色ID
      * @return ApiResponse<?>
      */
-    @GetMapping("/{roleId}")
+    @GetMapping("/getById/{roleId}")
     public ApiResponse<?> getById(@PathVariable Serializable roleId) {
         return roleService.getOneById(roleId);
     }
