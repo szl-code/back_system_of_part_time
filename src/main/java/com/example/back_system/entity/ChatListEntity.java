@@ -26,6 +26,6 @@ public class ChatListEntity implements Serializable {
     private Integer unread; // 未读消息数量
 
     @TableField(value = "del_flag")
-    private String delFlag; // 删除标志（0未删除，1已删除），默认为0
+    private String delFlag; // 逻辑删除状态（0未删除，1已删除），默认为0
 
 }

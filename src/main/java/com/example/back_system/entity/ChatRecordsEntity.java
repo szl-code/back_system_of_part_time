@@ -30,6 +30,6 @@ public class ChatRecordsEntity implements Serializable {
     private LocalDateTime createTime; // 发送时间
 
     @TableField(value = "del_flag")
-    private String delFlag; // 删除标志（0未删除，1已删除），默认为0
+    private String delFlag; // 逻辑删除状态0未删除，1已删除），默认为0
 
 }

@@ -89,21 +89,14 @@ class BackSystemApplicationTests {
 
     @Test
     void test7() throws IOException {
-        List<PositionEntity> positionEntities = positionDao.selectList(new LambdaQueryWrapper<PositionEntity>()
-                .eq(PositionEntity::getStatus, "1")
-                .eq(PositionEntity::getDelFlag, "0"));
-        String positionInterest = "java工程师";
-        HashMap<PositionEntity, Double> positionCosine = new HashMap<>();
-        for (PositionEntity position : positionEntities) {
-            Double cosine = CosineSimilarityUtils.getCosine(position.getPositionName() + position.getPositionDescription(), positionInterest);
-            positionCosine.put(position, cosine);
-        }
-        // 根据余弦相似度从大到小排序
-        List<Map.Entry<PositionEntity, Double>> list = new ArrayList<>(positionCosine.entrySet());
-        list.sort((o1, o2) -> o2.getValue().compareTo(o1.getValue()));
-        for (Map.Entry<PositionEntity, Double> item : list) {
-            System.out.println("key = " + item.getKey());
-            System.out.println("value = " + item.getValue());
+        StringReader sr = new StringReader("java工程师");
+        IKSegmenter ik = new IKSegmenter(sr, false);
+        Lexeme lex = null;
+        while ((lex = ik.next()) != null) {
+            if (lex.getLexemeText().length() > 1) {
+                String temp = lex.getLexemeText();
+                System.out.println("temp = " + temp);
+            }
         }
     }
 
